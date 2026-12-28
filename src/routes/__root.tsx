@@ -75,26 +75,26 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Blank Starter" },
+      { title: "Ollie's Recipe Book" },
       {
         name: "description",
-        content: "A blank starter app with the design system wired up and ready for the next step.",
+        content: "Gluten free recipes, cooking times and a meat temperature guide.",
       },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Blank Starter" },
+      { name: "author", content: "Ollie" },
+      { property: "og:title", content: "Ollie's Recipe Book" },
       {
         property: "og:description",
-        content: "A blank starter app with the design system wired up and ready for the next step.",
+        content: "Gluten free recipes, cooking times and a meat temperature guide.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      // A family recipe book, so it stays out of search engines. See also public/robots.txt.
+      { name: "robots", content: "noindex" },
     ],
     links: [
       {
@@ -122,7 +122,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-AU">
       <head>
         <HeadContent />
       </head>
