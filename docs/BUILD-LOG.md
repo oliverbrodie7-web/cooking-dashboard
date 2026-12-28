@@ -58,3 +58,10 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Checked with touch in a browser at all four sizes: cooked Smoked Pork Ribs from start to finish with only the large buttons, jumped between steps, reloaded on the same step, and saw the ticks back on the recipe page. One press of Back returns to the recipe. Opened all 93 steps of all 14 recipes with two timers running at 1180 x 746, 1024 x 694 and 820 x 1100: every one fits without scrolling. On a phone the longest steps scroll. 6 new tests. All CHECKS pass (56 tests).
 - Choices: the right arrow key ticks the step and moves on, like Next, but it stops at the last step. Only the Finished button leaves. If every step is already ticked, Start cooking opens the first one. The ingredients column is a little wider than the mockup's so nothing sticks out of it.
 - Not tested: keeping the screen on was checked with a stand in, not a real iPad.
+
+## Step 8: Meat guide (29/12/2026)
+
+- Built: the Meat temps and times row on the home page, and a guide page for Beef, Lamb, Pork, Chicken and Sausages. The Safety and Thermometer notes show in full above the tables.
+- Checked: all 39 rows show, and every time and temperature was compared with the snapshot by a test. One tap on Beef shows the steak temperatures. No sideways scrolling and no console errors at any of the four sizes. 11 new tests. All CHECKS pass (67 tests).
+- Choices: added the word "Thermometer." in front of that note, to match "Safety." On a phone the big red number has "take off at" beside it, because the column headings do not fit there.
+- Temperatures: nothing was changed. The sheet itself notes two places where sources disagree, and both notes show on the page: pork steak at 63°C (the Food Safety Information Council says 70°C) and whole chicken at 75°C (Ingham's says 82°C).

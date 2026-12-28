@@ -4,7 +4,9 @@ import { useState } from "react";
 import { z } from "zod";
 
 import { FilterRow } from "@/components/filter-row";
+import { MeatLinks } from "@/components/meat/meat-links";
 import { RecipeGroups } from "@/components/recipe-groups";
+import { meatNames } from "@/lib/meat-guide";
 import { recipeBookQuery } from "@/lib/recipe-book.query";
 import {
   ALL_TYPES,
@@ -58,6 +60,7 @@ function Index() {
 
   const filters: RecipeFilters = { ...search, q };
   const recipes = filterRecipes(data.recipes, filters);
+  const meats = meatNames(data.meatGuide?.rows ?? []);
   const types = [ALL_TYPES, ...recipeTypes(data.recipes)];
 
   // Replacing the address keeps one press of Back leaving the page, however much was typed.
@@ -94,6 +97,7 @@ function Index() {
           />
         </div>
       </header>
+      {meats.length > 0 && <MeatLinks meats={meats} />}
       <main className="page home-list">
         <p role="status" className="sr-only">
           {recipes.length === 1 ? "1 recipe" : `${recipes.length} recipes`}
