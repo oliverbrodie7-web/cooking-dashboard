@@ -22,3 +22,9 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Built: a plain list of all 14 recipes with their short times, new page title, description and author, `en-AU` language, `noindex`, and a `robots.txt` that turns search engines away.
 - Checked: all 14 are in the HTML the server sends (checked with `curl`). `membrane off the bone` is not in any file in `.output/public`, only in the server files. No console errors at any of the four sizes. All CHECKS pass.
 - Note for testing: this machine has no IPv6, so the dev server was started with `bun run dev --host 127.0.0.1`. Nothing in the repo changed for that.
+
+## Step 3: Design foundation (29/12/2026)
+
+- Built: Sofia Sans fonts, the plan's colours, one light theme, 3px corners, the main button and link styles, reduced motion, and the `RecipeArt` component.
+- Checked: both fonts load, artwork shows for all 14 recipes, no console errors and no sideways scrolling at any of the four sizes. 3 new tests: artwork with no photo, photo when there is one, artwork again when a photo fails. All CHECKS pass (14 tests).
+- Choices: kept one line in `styles.css` called `@custom-variant dark`. Two shared components use dark mode classes, and without that line they would follow the iPad's dark mode. Restyled the starter's "not found" and "didn't load" pages to match.

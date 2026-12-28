@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 
+import { RecipeArt } from "@/components/recipe-art";
 import { recipeBookQuery } from "@/lib/recipe-book.query";
 
 const TITLE = "Ollie's Recipe Book";
@@ -29,12 +30,16 @@ function Index() {
   const { data } = useSuspenseQuery(recipeBookQuery);
 
   return (
-    <main>
-      <h1>{TITLE}</h1>
-      <ul>
+    <main className="page py-8">
+      <h1 className="text-5xl">{TITLE}</h1>
+      <ul className="mt-6 grid gap-3">
         {data.recipes.map((recipe) => (
-          <li key={recipe.slug}>
-            {recipe.title}, {recipe.shortTime}
+          <li key={recipe.slug} className="flex items-center gap-4">
+            <span className="size-12 flex-none overflow-hidden rounded-sm">
+              <RecipeArt recipe={recipe} />
+            </span>
+            <span>{recipe.title}</span>
+            <span className="big-red text-2xl">{recipe.shortTime}</span>
           </li>
         ))}
       </ul>
