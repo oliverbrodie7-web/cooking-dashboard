@@ -40,3 +40,14 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Built: title, facts, Start cooking button (does nothing yet), artwork strip, ingredients beside Prep and Method, the ingredients used in each step, and every information section in sheet order.
 - Checked: compared every cell of all 14 recipe tabs with the text in a real browser, at all four sizes. Nothing missing, no sideways scrolling, no console errors. Ingredients stay in view while the steps scroll, and a long list scrolls on its own. An unknown recipe shows a friendly page and returns a 404. 17 new tests, one for each recipe plus three more. All CHECKS pass (40 tests).
 - Choices: a plain number in Serves shows as "Serves 4". "16 pieces" shows as it is. "Depends on ham size" shows as "Serves: depends on ham size". Very long times, such as "20 to 28 min at 2 cm", wrap onto a second line so the step text keeps its room.
+
+## Step 6: Tick offs and timers (29/12/2026)
+
+- Built: real round checkboxes on every ingredient and step, Clear ticks, timers with a bar at the bottom of every page, Check it now, and three gentle beeps.
+- Checked with touch in a browser at all four sizes: tapping anywhere on a row ticks it, tapping Start timer does not tick the step, ticks and two timers survive a reload, the bar carries over to the home page, a finished timer shows Check it now and plays exactly three beeps, and the bar never covers the end of a page. 10 new tests, using fake timers. All CHECKS pass (50 tests).
+- Choices:
+  - Clear ticks sits at the top right, level with "All recipes", so nothing jumps when it appears.
+  - The button reads "Timer running" and cannot be pressed twice. After a timer finishes it can be started again.
+  - A ticked row fades to 62% instead of the mockup's 40%, so it is still dark enough to read back.
+  - On a phone, Tips and tables put the words under their label, because three columns were too squashed.
+- Good to know: an iPad on silent mode may mute the beeps, and a sleeping iPad cannot beep. The time left is still right when it wakes. This could not be tested on a real iPad here.

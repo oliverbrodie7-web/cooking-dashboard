@@ -22,7 +22,7 @@ describe("recipe page", () => {
         const rows = within(section(group.heading))
           .getAllByRole("listitem")
           .map((row) => row.textContent);
-        expect(rows).toEqual(group.items.map((item) => item.amount + item.name));
+        expect(rows).toEqual(group.items.map((item) => `${item.amount} ${item.name}`));
       }
 
       const page = screen.getByRole("main").textContent ?? "";
