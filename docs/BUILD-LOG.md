@@ -34,3 +34,9 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Built: title, search, type and time filters, recipes grouped by type, the "nothing matches" message, the saved copy line, and a simple recipe page with a title and a link back.
 - Checked in a browser at all four sizes and against the mockup: "honey" shows 3, the time filters show 8, 4 and 2, they work together, typing adds no history entries, and Back and "All recipes" both return to the same list and scroll position. No sideways scrolling, no console errors. 9 new tests. All CHECKS pass (23 tests).
 - Choices: "All recipes" goes back in the browser history when you came from the list, so your search is still there. Opened any other way, it goes to the full list. Changing a filter replaces the address too, so one press of Back always leaves the list. The mockup's laptop size matches its iPad landscape rules, so both share one layout.
+
+## Step 5: Recipe page (29/12/2026)
+
+- Built: title, facts, Start cooking button (does nothing yet), artwork strip, ingredients beside Prep and Method, the ingredients used in each step, and every information section in sheet order.
+- Checked: compared every cell of all 14 recipe tabs with the text in a real browser, at all four sizes. Nothing missing, no sideways scrolling, no console errors. Ingredients stay in view while the steps scroll, and a long list scrolls on its own. An unknown recipe shows a friendly page and returns a 404. 17 new tests, one for each recipe plus three more. All CHECKS pass (40 tests).
+- Choices: a plain number in Serves shows as "Serves 4". "16 pieces" shows as it is. "Depends on ham size" shows as "Serves: depends on ham size". Very long times, such as "20 to 28 min at 2 cm", wrap onto a second line so the step text keeps its room.
