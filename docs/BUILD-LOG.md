@@ -65,3 +65,14 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Checked: all 39 rows show, and every time and temperature was compared with the snapshot by a test. One tap on Beef shows the steak temperatures. No sideways scrolling and no console errors at any of the four sizes. 11 new tests. All CHECKS pass (67 tests).
 - Choices: added the word "Thermometer." in front of that note, to match "Safety." On a phone the big red number has "take off at" beside it, because the column headings do not fit there.
 - Temperatures: nothing was changed. The sheet itself notes two places where sources disagree, and both notes show on the page: pork steak at 63°C (the Food Safety Information Council says 70°C) and whole chicken at 75°C (Ingham's says 82°C).
+
+## Step 9: iPad landscape and touch (29/12/2026)
+
+- Built: larger ingredients and timer button on the cooking screen, room for the iPad's status bar and home bar, new layered icons for the browser tab and the iPad home screen, and the home screen name "Recipes".
+- Checked in a browser with touch at 1180 x 746, 1024 x 694, 1440 x 900, 375 x 780 and iPad portrait (820 x 1100): fresh screenshots of the home, recipe, cooking, meat and missing recipe pages, each one looked at. No sideways scrolling anywhere.
+- Measured on every page: everything you tap is at least 44px high, all text has a contrast of at least 4.5 to 1, and headings are in order. At both iPad sizes the first two recipe groups and the meat row show without scrolling, and so do the recipe title, Start cooking, first ingredients and first steps.
+- Opened all 93 cooking steps again with two timers running at 1180 x 746, 1024 x 694 and 820 x 1100. They all fit.
+- Used the site with only a keyboard: search, filters, opening a recipe, ticks, timers and the cooking screen all work, with a clear outline.
+- Choices: on the cooking screen the step and its ingredients are 28px or larger. The step names along the top, Close, and the timer bar labels are 18px, and the Start timer button is 22px, so they do not crowd the step. On a phone the ingredients are 20px. The meat guide's "Take off at" column is wider than the mockup's so "Just under 58°C" stays on one line.
+- The starter's `favicon.ico` was replaced with the new artwork, because browsers still ask for that file.
+- Not tested: a real iPad. The status bar and home bar spacing was checked with a browser setting that imitates it.
