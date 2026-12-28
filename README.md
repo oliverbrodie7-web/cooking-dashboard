@@ -1,8 +1,27 @@
-# COOKING DASHBOARD
+# Ollie's Recipe Book
 
-blank build
+A view only website for Ollie's gluten free recipes, made for an iPad in landscape in the kitchen. It also works on a laptop and a phone.
 
 This project was built with [Lovable](https://lovable.dev).
+
+## What it does
+
+- **Home page:** every recipe, with search, and filters for the type of dish and how long it takes.
+- **Recipe page:** ingredients and steps you can tick off, timers, and the gluten check.
+- **Cooking screen:** one large step at a time, with the screen kept on.
+- **Meat guide:** temperatures and times for each cut.
+
+Ticks and timers are kept on the device you are using. There is no login and no database, and the site never changes the recipes.
+
+## Where the recipes come from
+
+The recipes belong in Ollie's Google Sheet. To change one, change the sheet, not this site.
+
+The live connection is not switched on yet. For now the site shows a saved copy of the sheet, kept in `src/data/sheet-snapshot.json`.
+
+**To connect the live sheet, change only `src/lib/sheet-source.server.ts`.** Everything else works the same with live or saved recipes. Never put the sheet's link, its ID or any key in this repository.
+
+For a recipe photo, put a link that starts with `https://` in the sheet's Photo link column. With no photo, or a broken link, the site draws layers in the colours of the ingredients.
 
 ## Build with Lovable
 
@@ -14,11 +33,20 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+This project uses [Bun](https://bun.sh).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
 ```
+
+Before saving changes, run these and make sure they all pass:
+
+```sh
+bun run test
+bunx tsc --noEmit
+bun run lint
+bun run build
+```
+
+`docs/BUILD-LOG.md` records what was built, what was checked and the choices made.

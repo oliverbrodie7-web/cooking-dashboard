@@ -76,3 +76,17 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Choices: on the cooking screen the step and its ingredients are 28px or larger. The step names along the top, Close, and the timer bar labels are 18px, and the Start timer button is 22px, so they do not crowd the step. On a phone the ingredients are 20px. The meat guide's "Take off at" column is wider than the mockup's so "Just under 58°C" stays on one line.
 - The starter's `favicon.ico` was replaced with the new artwork, because browsers still ask for that file.
 - Not tested: a real iPad. The status bar and home bar spacing was checked with a browser setting that imitates it.
+
+## Step 10: Final check and handover (29/12/2026)
+
+- Leftovers: the starter's placeholder text is gone. The only starter text left was in the README, which is now rewritten. No unused files or styles of mine were found. The starter's own `src/hooks/use-mobile.tsx` stays because `src/components/ui/` uses it.
+- Awkward cases, tested in a browser at 1180 x 746 and 375 x 780 by changing the snapshot for a few minutes: a photo that works, no photo, a dead photo link, a note in the photo column instead of a link, no serves, a recipe listed with no tab, and a new type called Breakfast. The dead link and the note fall back to the artwork. The recipe with no tab is left off the list and its address shows the missing recipe page. The new type gets its own group and filter. All the other recipes kept working.
+- The snapshot was put back exactly, and `git diff src/data/sheet-snapshot.json` is empty.
+- No sheet link, sheet ID or key is in the repo. No long dashes are in any file written for this build.
+- All CHECKS pass in a fresh copy of the project in a temporary folder (67 tests, 0 lint errors).
+
+### Could not be tested here
+
+- A real iPad: the beep, silent mode, the screen staying on, and the feel of touch.
+- The live Google Sheet, which is connected in Lovable as the next job.
+- The site as published by Lovable.
