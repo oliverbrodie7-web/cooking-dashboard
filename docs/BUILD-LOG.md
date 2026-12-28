@@ -28,3 +28,9 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Built: Sofia Sans fonts, the plan's colours, one light theme, 3px corners, the main button and link styles, reduced motion, and the `RecipeArt` component.
 - Checked: both fonts load, artwork shows for all 14 recipes, no console errors and no sideways scrolling at any of the four sizes. 3 new tests: artwork with no photo, photo when there is one, artwork again when a photo fails. All CHECKS pass (14 tests).
 - Choices: kept one line in `styles.css` called `@custom-variant dark`. Two shared components use dark mode classes, and without that line they would follow the iPad's dark mode. Restyled the starter's "not found" and "didn't load" pages to match.
+
+## Step 4: Home page (29/12/2026)
+
+- Built: title, search, type and time filters, recipes grouped by type, the "nothing matches" message, the saved copy line, and a simple recipe page with a title and a link back.
+- Checked in a browser at all four sizes and against the mockup: "honey" shows 3, the time filters show 8, 4 and 2, they work together, typing adds no history entries, and Back and "All recipes" both return to the same list and scroll position. No sideways scrolling, no console errors. 9 new tests. All CHECKS pass (23 tests).
+- Choices: "All recipes" goes back in the browser history when you came from the list, so your search is still there. Opened any other way, it goes to the full list. Changing a filter replaces the address too, so one press of Back always leaves the list. The mockup's laptop size matches its iPad landscape rules, so both share one layout.
