@@ -1,8 +1,16 @@
+import { Link } from "@tanstack/react-router";
+
 import { RecipeArt } from "@/components/recipe-art";
 import type { Recipe } from "@/lib/recipe-sheet";
 import { servesText } from "@/lib/recipe-text";
 
-export function RecipeHeader({ recipe }: { recipe: Recipe }) {
+type RecipeHeaderProps = {
+  recipe: Recipe;
+  /** The first step that is not ticked, counting from 1. */
+  startAt: number;
+};
+
+export function RecipeHeader({ recipe, startAt }: RecipeHeaderProps) {
   return (
     <header className="recipe-head">
       <div className="recipe-head-text">
@@ -12,9 +20,15 @@ export function RecipeHeader({ recipe }: { recipe: Recipe }) {
           {recipe.serves && <p>{servesText(recipe.serves)}</p>}
           {recipe.cookedOn && <p>{recipe.cookedOn}</p>}
         </div>
-        <button type="button" className="button-main start-cooking">
+        <Link
+          to="/recipes/$slug/cook"
+          params={{ slug: recipe.slug }}
+          search={{ step: startAt }}
+          state={{ openedFrom: "recipe" }}
+          className="button-main start-cooking"
+        >
           Start cooking
-        </button>
+        </Link>
       </div>
       <div className="recipe-strip">
         <RecipeArt recipe={recipe} />

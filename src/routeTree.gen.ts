@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RecipesSlugIndexRouteImport } from './routes/recipes/$slug/index'
+import { Route as RecipesSlugCookRouteImport } from './routes/recipes/$slug/cook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,30 +23,39 @@ const RecipesSlugIndexRoute = RecipesSlugIndexRouteImport.update({
   path: '/recipes/$slug/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RecipesSlugCookRoute = RecipesSlugCookRouteImport.update({
+  id: '/recipes/$slug/cook',
+  path: '/recipes/$slug/cook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/recipes/$slug/cook': typeof RecipesSlugCookRoute
   '/recipes/$slug/': typeof RecipesSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/recipes/$slug/cook': typeof RecipesSlugCookRoute
   '/recipes/$slug': typeof RecipesSlugIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/recipes/$slug/cook': typeof RecipesSlugCookRoute
   '/recipes/$slug/': typeof RecipesSlugIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/recipes/$slug/'
+  fullPaths: '/' | '/recipes/$slug/cook' | '/recipes/$slug/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/recipes/$slug'
-  id: '__root__' | '/' | '/recipes/$slug/'
+  to: '/' | '/recipes/$slug/cook' | '/recipes/$slug'
+  id: '__root__' | '/' | '/recipes/$slug/cook' | '/recipes/$slug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  RecipesSlugCookRoute: typeof RecipesSlugCookRoute
   RecipesSlugIndexRoute: typeof RecipesSlugIndexRoute
 }
 
@@ -65,11 +75,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RecipesSlugIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recipes/$slug/cook': {
+      id: '/recipes/$slug/cook'
+      path: '/recipes/$slug/cook'
+      fullPath: '/recipes/$slug/cook'
+      preLoaderRoute: typeof RecipesSlugCookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RecipesSlugCookRoute: RecipesSlugCookRoute,
   RecipesSlugIndexRoute: RecipesSlugIndexRoute,
 }
 export const routeTree = rootRouteImport

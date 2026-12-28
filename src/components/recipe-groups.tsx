@@ -45,7 +45,7 @@ function RecipeCard({ recipe }: { recipe: Recipe }) {
     <Link
       to="/recipes/$slug"
       params={{ slug: recipe.slug }}
-      state={{ fromHome: true }}
+      state={{ openedFrom: "home" }}
       className="recipe-card"
     >
       <span className="recipe-card-art">

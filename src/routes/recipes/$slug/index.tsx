@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
 import { HomeLink } from "@/components/home-link";
 import { IngredientList } from "@/components/recipe/ingredient-list";
@@ -8,16 +8,12 @@ import { RecipeHeader } from "@/components/recipe/recipe-header";
 import { RecipeNotFound } from "@/components/recipe/recipe-not-found";
 import { StepList } from "@/components/recipe/step-list";
 import { useTicks } from "@/hooks/use-ticks";
+import { loadRecipe } from "@/lib/load-recipe";
 import { recipeBookQuery } from "@/lib/recipe-book.query";
 import type { Recipe } from "@/lib/recipe-sheet";
 
 export const Route = createFileRoute("/recipes/$slug/")({
-  loader: async ({ context, params }) => {
-    const book = await context.queryClient.ensureQueryData(recipeBookQuery);
-    const recipe = book.recipes.find((item) => item.slug === params.slug);
-    if (!recipe) throw notFound();
-    return { title: recipe.title, description: recipe.mainIngredients };
-  },
+  loader: ({ context, params }) => loadRecipe(context.queryClient, params.slug),
   head: ({ loaderData }) => {
     const title = loaderData?.title ?? "Recipe not found";
     const description = loaderData?.description ?? "";
@@ -44,6 +40,7 @@ function RecipePage() {
 
 function RecipeView({ recipe }: { recipe: Recipe }) {
   const ticks = useTicks(recipe);
+  const nextStep = ticks.keys.steps.findIndex((key) => !ticks.has(key));
 
   return (
     <main className="page recipe-page">
@@ -55,7 +52,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
           </button>
         )}
       </nav>
-      <RecipeHeader recipe={recipe} />
+      <RecipeHeader recipe={recipe} startAt={Math.max(0, nextStep) + 1} />
       <div className="recipe-columns">
         <div className="recipe-ingredients">
           <IngredientList groups={recipe.ingredients} ticks={ticks} />

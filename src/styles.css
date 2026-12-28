@@ -234,8 +234,13 @@
     font-weight: 700;
   }
 
-  .button-main:active {
+  .button-main:not(:disabled):active {
     background-color: var(--color-primary-pressed);
+  }
+
+  .button-main:disabled {
+    background-color: var(--color-secondary);
+    color: var(--color-secondary-foreground);
   }
 
   /* An underlined link or button, still tall enough to tap */
@@ -253,7 +258,7 @@
   }
 
   @media (hover: hover) {
-    .button-main:hover {
+    .button-main:not(:disabled):hover {
       background-color: var(--color-primary-pressed);
     }
   }
@@ -860,5 +865,187 @@
     button {
       flex: none;
     }
+  }
+}
+
+/* Cooking screen */
+@layer components {
+  .cook {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  .cook-nav {
+    display: flex;
+    align-items: center;
+    border-bottom: 2px solid var(--color-foreground);
+
+    button {
+      flex: none;
+      min-height: 56px;
+      padding: 0 13px;
+      border-bottom: 5px solid transparent;
+      outline-offset: -3px;
+      color: var(--color-muted-foreground);
+
+      @variant kitchen {
+        min-height: 60px;
+        font-size: 18px;
+      }
+
+      &[aria-current] {
+        border-color: var(--color-primary);
+        color: var(--color-foreground);
+        font-weight: 700;
+      }
+    }
+
+    .cook-close {
+      padding: 0 clamp(14px, 3vw, 40px);
+      color: var(--color-foreground);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  .cook-names {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    padding-left: clamp(8px, 3vw, 36px);
+    overflow-x: auto;
+  }
+
+  /* Sits in the middle, and scrolls from the top when a step is too long to fit */
+  .cook-middle {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .cook-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1080px);
+    align-content: safe center;
+    padding: 24px clamp(18px, 6vw, 90px);
+    overflow-y: auto;
+
+    @variant kitchen {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 16px;
+    }
+
+    h1 {
+      font-size: clamp(48px, 8vw, 104px);
+
+      @variant kitchen {
+        font-size: clamp(56px, 8vw, 92px);
+      }
+    }
+
+    .step-uses {
+      order: 1;
+      gap: 8px 30px;
+      margin-top: 26px;
+      font-size: clamp(19px, 2vw, 26px);
+    }
+
+    .use-dot {
+      width: 24px;
+      height: 24px;
+      margin-top: 0.15em;
+    }
+  }
+
+  .cook-step-uses {
+    @variant kitchen {
+      grid-template-columns: minmax(0, 1fr) minmax(310px, 31%);
+      gap: 0 48px;
+      align-items: center;
+    }
+
+    .step-uses {
+      @variant kitchen {
+        flex-flow: column nowrap;
+        gap: 13px;
+        margin: 0;
+        padding-left: 30px;
+        border-left: 2px solid var(--color-foreground);
+        font-size: 24px;
+        line-height: 1.3;
+      }
+    }
+  }
+
+  /* On an upright screen the ingredients go between the words and the time */
+  .cook-words {
+    display: contents;
+
+    @variant kitchen {
+      display: block;
+    }
+  }
+
+  .cook-text {
+    margin-top: 14px;
+    font-size: clamp(28px, 3.5vw, 44px);
+    line-height: 1.22;
+    text-wrap: pretty;
+
+    @variant kitchen {
+      font-size: clamp(28px, 3.1vw, 38px);
+    }
+  }
+
+  .cook-time {
+    display: flex;
+    flex-wrap: wrap;
+    order: 2;
+    gap: 12px 26px;
+    align-items: center;
+    margin-top: 28px;
+
+    .big-red {
+      font-size: clamp(44px, 5vw, 68px);
+    }
+  }
+
+  .cook-buttons {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 10px;
+    padding: 12px clamp(12px, 3vw, 40px);
+
+    button {
+      min-height: 72px;
+      padding: 0 12px;
+      border-radius: var(--radius);
+      font-size: 22px;
+      font-weight: 700;
+
+      @variant kitchen {
+        min-height: 80px;
+        font-size: 25px;
+      }
+
+      &:active {
+        opacity: 0.75;
+      }
+    }
+  }
+
+  .cook-back {
+    background-color: var(--color-secondary);
+
+    &:disabled {
+      opacity: 0.4;
+    }
+  }
+
+  .cook-next {
+    background-color: var(--color-foreground);
+    color: var(--color-background);
   }
 }

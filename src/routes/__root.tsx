@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -122,6 +123,10 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // The cooking screen shows the timers itself, above its large buttons.
+  const cooking = useRouterState({
+    select: (state) => state.matches.some((match) => match.routeId === "/recipes/$slug/cook"),
+  });
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -131,7 +136,7 @@ function RootComponent() {
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
           </div>
-          <TimerBar />
+          {!cooking && <TimerBar />}
         </div>
       </TimerProvider>
     </QueryClientProvider>

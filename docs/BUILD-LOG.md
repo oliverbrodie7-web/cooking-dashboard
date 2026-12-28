@@ -51,3 +51,10 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
   - A ticked row fades to 62% instead of the mockup's 40%, so it is still dark enough to read back.
   - On a phone, Tips and tables put the words under their label, because three columns were too squashed.
 - Good to know: an iPad on silent mode may mute the beeps, and a sleeping iPad cannot beep. The time left is still right when it wakes. This could not be tested on a real iPad here.
+
+## Step 7: Cooking screen (29/12/2026)
+
+- Built: one large step at a time, with every step's name along the top, the ingredients on the right in landscape, large Back and Next buttons, arrow keys, Escape, and the screen kept on.
+- Checked with touch in a browser at all four sizes: cooked Smoked Pork Ribs from start to finish with only the large buttons, jumped between steps, reloaded on the same step, and saw the ticks back on the recipe page. One press of Back returns to the recipe. Opened all 93 steps of all 14 recipes with two timers running at 1180 x 746, 1024 x 694 and 820 x 1100: every one fits without scrolling. On a phone the longest steps scroll. 6 new tests. All CHECKS pass (56 tests).
+- Choices: the right arrow key ticks the step and moves on, like Next, but it stops at the last step. Only the Finished button leaves. If every step is already ticked, Start cooking opens the first one. The ingredients column is a little wider than the mockup's so nothing sticks out of it.
+- Not tested: keeping the screen on was checked with a stand in, not a real iPad.
