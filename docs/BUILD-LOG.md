@@ -90,3 +90,9 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - A real iPad: the beep, silent mode, the screen staying on, and the feel of touch.
 - The live Google Sheet, which is connected in Lovable as the next job.
 - The site as published by Lovable.
+
+## Live sheet connection (29/12/2026)
+
+- Added: `src/lib/sheet-source.server.ts` now reads the recipes from a Google Apps Script inside the sheet, using two private settings kept in Lovable's Secrets. If they are missing, or the sheet cannot be read, the site shows the last good reading or the saved copy.
+- Checked: both files match the checksums supplied with them. 10 new tests cover a good reading, missing settings, a wrong key, a sign in page, errors, an empty sheet and keeping the key out of the logs. All CHECKS pass (77 tests). The setting names and the script's address do not appear in the files sent to the browser. With no settings, the home page still shows all 14 recipes and "Showing the copy saved on 29/12/2026."
+- Not tested yet: the real sheet. It needs the two secrets, which Ollie adds in Lovable.

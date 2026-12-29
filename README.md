@@ -17,9 +17,9 @@ Ticks and timers are kept on the device you are using. There is no login and no 
 
 The recipes belong in Ollie's Google Sheet. To change one, change the sheet, not this site.
 
-The live connection is not switched on yet. For now the site shows a saved copy of the sheet, kept in `src/data/sheet-snapshot.json`.
+The site asks a small Google Apps Script inside the sheet for the recipes, at most about once a minute. The script's address and key are kept in Lovable's Secrets as `RECIPE_SHEET_URL` and `RECIPE_SHEET_KEY`. Never put the sheet's link, its ID, the script's address or the key in this repository.
 
-**To connect the live sheet, change only `src/lib/sheet-source.server.ts`.** Everything else works the same with live or saved recipes. Never put the sheet's link, its ID or any key in this repository.
+If the live sheet cannot be read, the site shows the last good reading, or the saved copy in `src/data/sheet-snapshot.json`. The home page says so when it is showing the saved copy. All of this is in `src/lib/sheet-source.server.ts`.
 
 For a recipe photo, put a link that starts with `https://` in the sheet's Photo link column. With no photo, or a broken link, the site draws layers in the colours of the ingredients.
 
