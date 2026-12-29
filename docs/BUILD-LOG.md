@@ -113,3 +113,8 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Small thing noticed and left alone: on a phone with something ticked, "All recipes" wraps onto two lines while a photo is saving, then goes back.
 - The site has no login, and Ollie has decided not to add a PIN.
 - Not tested yet: the real script and Drive folder, and taking a photo on a real iPad or iPhone.
+
+## Natural shape for recipe photos (29/12/2026)
+
+- Changed: a recipe photo is now a square beside the title on an iPad or laptop, and a 4 by 3 picture across the width of a phone. Before, it sat in a wide, short banner. Only `src/styles.css` changed. Recipes with no photo look the same as before.
+- Checked: all CHECKS pass (99 tests). Looked at three recipes at six screen sizes, using a test picture of circles, which stay round. Nothing scrolls sideways. Not tested with Ollie's own photos.

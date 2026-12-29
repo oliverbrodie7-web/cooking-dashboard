@@ -669,8 +669,29 @@
       height: 14px;
     }
 
+    /* A photo keeps a natural shape. On a phone it fills the width. */
     &:has(img) {
-      height: 220px;
+      height: auto;
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  /* On anything wider, a square photo sits beside the title */
+  .recipe-head:has(.recipe-strip img) {
+    @media (min-width: 600px) {
+      grid-template-columns: 220px minmax(0, 1fr);
+      gap: 28px;
+      align-items: center;
+      margin-bottom: 8px;
+
+      .recipe-strip {
+        order: -1;
+        aspect-ratio: 1;
+      }
+    }
+
+    @variant kitchen {
+      grid-template-columns: 200px minmax(0, 1fr);
     }
   }
 
