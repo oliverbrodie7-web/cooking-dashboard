@@ -7,11 +7,11 @@ This project was built with [Lovable](https://lovable.dev).
 ## What it does
 
 - **Home page:** every recipe, with search, filters for the type of dish and how long it takes, and a yellow label on recipes not cooked before.
-- **Recipe page:** ingredients and steps you can tick off, timers, the gluten check, and a switch for the Not cooked before label.
+- **Recipe page:** ingredients and steps you can tick off, timers, the gluten check, a switch for the Not cooked before label, and a button to add a photo.
 - **Cooking screen:** one large step at a time, with the screen kept on.
 - **Meat guide:** temperatures and times for each cut.
 
-Ticks and timers are kept on the device you are using. There is no login and no database. The site can change only one thing in the sheet: the Cooked before column. It never changes anything else in the recipes. With no login, anyone who has the site's link can use that switch.
+Ticks and timers are kept on the device you are using. There is no login and no database. The site can change only two things in the sheet: the Cooked before column and the Photo link column. It never changes anything else in the recipes. With no login, anyone who has the site's link can use that switch and add or change a photo.
 
 ## Where the recipes come from
 
@@ -23,7 +23,7 @@ If the live sheet cannot be read, the site shows the last good reading, or the s
 
 The Cooked before column in the Recipe List tab sets the label on each recipe. Not yet shows Not cooked before. Yes or blank shows nothing. The switch on a recipe page changes it.
 
-For a recipe photo, put a link that starts with `https://` in the sheet's Photo link column. A photo kept in Google Drive must be shared as "Anyone with the link" to show. With no photo, or a broken link, the site draws layers in the colours of the ingredients.
+To add a recipe photo, use the Add photo button on its page. The photo is kept in Ollie's private Google Drive folder and shown through the script, so nothing needs to be shared by link. A link that starts with `https://` in the sheet's Photo link column works too. With no photo, or a broken link, the site draws layers in the colours of the ingredients.
 
 ## Build with Lovable
 

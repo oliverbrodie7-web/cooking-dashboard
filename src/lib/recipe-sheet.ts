@@ -105,13 +105,16 @@ export function parseUses(value: string): StepIngredient[] {
 }
 
 /** Only https links are used as photos, so a stray note in that column can never break a page. */
+/** Where the site serves a photo that is kept in Google Drive. */
+export const photoAddress = (driveId: string): string => `/photos/${driveId}`;
+
 function safePhoto(value: string): string {
   if (!/^https:\/\/\S+$/i.test(value)) return "";
-  // A Google Drive link opens a page about the photo, so ask Drive for the picture itself.
+  // A photo in Google Drive is private, so the site fetches it through the script.
   const drive = /^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*\bid=)([\w-]+)/i.exec(
     value,
   );
-  return drive ? `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w1600` : value;
+  return drive ? photoAddress(drive[1] ?? "") : value;
 }
 
 function parseTab(rows: Rows): Pick<Recipe, "ingredients" | "steps" | "info"> & {

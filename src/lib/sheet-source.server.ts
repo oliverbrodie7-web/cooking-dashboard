@@ -14,6 +14,8 @@ const FRESH_FOR = 60_000;
 /** After a failure, wait this long before trying again, so pages stay quick. */
 const RETRY_AFTER = 30_000;
 const GIVE_UP_AFTER = 10_000;
+/** A photo takes longer to send and to file away. */
+const GIVE_UP_ON_PHOTO_AFTER = 25_000;
 
 // Finished results only. A shared promise can hang on Workers if its first request is cancelled.
 let lastGood: { source: SheetSource; at: number } | null = null;
@@ -27,15 +29,14 @@ let lastFailure: number | null = null;
  * shows the last good reading, or the saved copy. It never throws.
  */
 export async function readSheet(): Promise<SheetSource> {
-  const url = process.env["RECIPE_SHEET_URL"]?.trim();
-  const key = process.env["RECIPE_SHEET_KEY"]?.trim();
+  const { url, key } = settings();
   if (!url || !key) return savedCopy();
 
   const now = Date.now();
   if (lastGood && now - lastGood.at < FRESH_FOR) return lastGood.source;
   if (lastFailure === null || now - lastFailure >= RETRY_AFTER) {
     try {
-      const source: SheetSource = { tabs: await askScript(url, key), from: "live", savedOn: "" };
+      const source: SheetSource = { tabs: await askScript(), from: "live", savedOn: "" };
       lastGood = { source, at: Date.now() };
       lastFailure = null;
       return source;
@@ -52,18 +53,13 @@ export async function readSheet(): Promise<SheetSource> {
  * not. The script finds the recipe by its tab name and can change nothing else.
  */
 export async function writeCookedBefore(slug: string, cooked: boolean): Promise<boolean> {
-  const url = process.env["RECIPE_SHEET_URL"]?.trim();
-  const key = process.env["RECIPE_SHEET_KEY"]?.trim();
-  if (!url || !key) return false;
-  const { tabs, from } = await readSheet();
-  const tab = Object.keys(tabs).find((name) => slugify(name) === slug);
-  if (from !== "live" || !tab) return false;
+  const tab = await liveTab(slug);
+  if (!tab) return false;
   try {
-    const answer = await callScript(url, { key, cookedBefore: { tab, cooked } });
+    const answer = await callScript({ cookedBefore: { tab, cooked } });
     // An older copy of the script ignores the request and sends the recipes back instead.
     if (answer.saved !== true) throw new SheetProblem("the script is an older version");
-    // Read the sheet again next time, so the change is included.
-    if (lastGood) lastGood = { ...lastGood, at: 0 };
+    readAgainNextTime();
     return true;
   } catch (error) {
     console.error(`Live recipe sheet: ${reasonFor(error)}. The change was not saved.`);
@@ -71,9 +67,59 @@ export async function writeCookedBefore(slug: string, cooked: boolean): Promise<
   }
 }
 
+/** Keeps a photo in Google Drive and puts its link in the sheet. Returns its ID, or "". */
+export async function writePhoto(slug: string, jpeg: string): Promise<string> {
+  const tab = await liveTab(slug);
+  if (!tab) return "";
+  try {
+    const { photoId } = await callScript({ newPhoto: { tab, jpeg } }, GIVE_UP_ON_PHOTO_AFTER);
+    if (typeof photoId !== "string") throw new SheetProblem("the script is an older version");
+    readAgainNextTime();
+    return photoId;
+  } catch (error) {
+    console.error(`Live recipe sheet: ${reasonFor(error)}. The photo was not saved.`);
+    return "";
+  }
+}
+
+/** One photo from Google Drive, or null. The script only hands over photos in its own folder. */
+export async function readPhoto(
+  photoId: string,
+): Promise<{ type: string; bytes: Uint8Array<ArrayBuffer> } | null> {
+  try {
+    const { photo } = await callScript({ photoId }, GIVE_UP_ON_PHOTO_AFTER);
+    const { type, data } = (photo ?? {}) as { type?: unknown; data?: unknown };
+    if (typeof type !== "string" || !PHOTO_TYPES.test(type) || typeof data !== "string") {
+      throw new SheetProblem("no photo was found in the answer");
+    }
+    return { type, bytes: Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0)) };
+  } catch (error) {
+    console.error(`Live recipe sheet: ${reasonFor(error)}. The photo was not shown.`);
+    return null;
+  }
+}
+
+const PHOTO_TYPES = /^image\/(jpeg|png|webp|gif)$/;
+
+/** The recipe's tab name, or undefined when it is not in the live sheet. */
+async function liveTab(slug: string): Promise<string | undefined> {
+  const { tabs, from } = await readSheet();
+  return from === "live" ? Object.keys(tabs).find((name) => slugify(name) === slug) : undefined;
+}
+
+/** So the next page includes the change that was just made. */
+function readAgainNextTime() {
+  if (lastGood) lastGood = { ...lastGood, at: 0 };
+}
+
 export function savedCopy(): SheetSource {
   return { tabs: snapshot.tabs as Workbook, from: "saved", savedOn: snapshot.savedOn };
 }
+
+const settings = () => ({
+  url: process.env["RECIPE_SHEET_URL"]?.trim(),
+  key: process.env["RECIPE_SHEET_KEY"]?.trim(),
+});
 
 class SheetProblem extends Error {}
 
@@ -81,18 +127,34 @@ class SheetProblem extends Error {}
 const reasonFor = (error: unknown) =>
   error instanceof SheetProblem ? error.message : "no answer from the script";
 
-type ScriptMessage = { key: string; cookedBefore?: { tab: string; cooked: boolean } };
-type ScriptAnswer = { ok?: unknown; error?: unknown; tabs?: unknown; saved?: unknown };
+type ScriptMessage = {
+  cookedBefore?: { tab: string; cooked: boolean };
+  newPhoto?: { tab: string; jpeg: string };
+  photoId?: string;
+};
+type ScriptAnswer = {
+  ok?: unknown;
+  error?: unknown;
+  tabs?: unknown;
+  saved?: unknown;
+  photoId?: unknown;
+  photo?: unknown;
+};
 
-async function askScript(url: string, key: string): Promise<Workbook> {
-  const { tabs } = await callScript(url, { key });
+async function askScript(): Promise<Workbook> {
+  const { tabs } = await callScript({});
   if (!isWorkbook(tabs) || parseWorkbook(tabs).recipes.length === 0) {
     throw new SheetProblem("no recipes were found in the answer");
   }
   return tabs;
 }
 
-async function callScript(url: string, message: ScriptMessage): Promise<ScriptAnswer> {
+async function callScript(
+  message: ScriptMessage,
+  giveUpAfter = GIVE_UP_AFTER,
+): Promise<ScriptAnswer> {
+  const { url, key } = settings();
+  if (!url || !key) throw new SheetProblem("the private settings are missing");
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) {
     throw new SheetProblem("RECIPE_SHEET_URL is not a script address ending in /exec");
   }
@@ -100,8 +162,8 @@ async function callScript(url: string, message: ScriptMessage): Promise<ScriptAn
   const response = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(message),
-    signal: AbortSignal.timeout(GIVE_UP_AFTER),
+    body: JSON.stringify({ key, ...message }),
+    signal: AbortSignal.timeout(giveUpAfter),
   });
   if (!response.ok) throw new SheetProblem(`the script answered with error ${response.status}`);
 

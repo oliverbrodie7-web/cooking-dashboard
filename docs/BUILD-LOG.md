@@ -104,3 +104,12 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Also tried in a browser at all four sizes with a pretend script in place of the real one: the labels and switch show, a tap saves and is still there after a reload, and when the script refuses, the switch goes back and says "That didn't save. Try again." The switch is 44px high and nothing scrolls sideways.
 - Worth knowing: the site has no login, so anyone with its link can use the switch. It can change only the Cooked before column.
 - Not tested yet: the real sheet, which needs Ollie's updated script, and a real photo from Google Drive.
+
+## Add photo button and private Drive photos (29/12/2026)
+
+- Added: an Add photo button on each recipe page. The browser shrinks the photo, and Ollie's script keeps it in his private Google Drive folder and puts its link in the sheet. The site shows Drive photos through its own `/photos/` address, so they no longer need to be shared by link.
+- Checked: the change matches the checksum supplied with it. 6 new tests, and all CHECKS pass (99 tests). No private setting names appear in the files sent to the browser. With no settings, there is no photo button.
+- Also tried in a browser at all four sizes with a pretend script in place of the real one: a 4000 x 3000 photo was shrunk to 1600 x 1200, saved, shown on the recipe and home pages, and was still there after a reload. When the script refuses, the page says "That photo didn't save. Try again." An unknown photo address gives a "not found" answer.
+- Small thing noticed and left alone: on a phone with something ticked, "All recipes" wraps onto two lines while a photo is saving, then goes back.
+- The site has no login, and Ollie has decided not to add a PIN.
+- Not tested yet: the real script and Drive folder, and taking a photo on a real iPad or iPhone.

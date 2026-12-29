@@ -19,8 +19,6 @@ export function RecipeArt({ recipe }: RecipeArtProps) {
         }}
         src={photoUrl}
         alt={title}
-        // Google can refuse a picture when it is told which site is asking.
-        referrerPolicy="no-referrer"
         onError={() => setFailedUrl(photoUrl)}
         className="block size-full object-cover"
       />

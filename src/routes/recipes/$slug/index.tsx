@@ -4,6 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { HomeLink } from "@/components/home-link";
 import { IngredientList } from "@/components/recipe/ingredient-list";
 import { InfoSections } from "@/components/recipe/info-sections";
+import { PhotoButton } from "@/components/recipe/photo-button";
 import { RecipeHeader } from "@/components/recipe/recipe-header";
 import { RecipeNotFound } from "@/components/recipe/recipe-not-found";
 import { StepList } from "@/components/recipe/step-list";
@@ -46,11 +47,14 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
     <main className="page recipe-page">
       <nav className="recipe-nav">
         <HomeLink />
-        {ticks.count > 0 && (
-          <button type="button" className="text-link" onClick={ticks.clear}>
-            Clear ticks
-          </button>
-        )}
+        <div className="recipe-nav-right">
+          {ticks.count > 0 && (
+            <button type="button" className="text-link" onClick={ticks.clear}>
+              Clear ticks
+            </button>
+          )}
+          <PhotoButton recipe={recipe} />
+        </div>
       </nav>
       <RecipeHeader recipe={recipe} startAt={Math.max(0, nextStep) + 1} />
       <div className="recipe-columns">

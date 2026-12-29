@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MeatRouteImport } from './routes/meat'
+import { Route as PhotosIdRouteImport } from './routes/photos/$id'
 import { Route as RecipesSlugIndexRouteImport } from './routes/recipes/$slug/index'
 import { Route as RecipesSlugCookRouteImport } from './routes/recipes/$slug/cook'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const MeatRoute = MeatRouteImport.update({
   id: '/meat',
   path: '/meat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PhotosIdRoute = PhotosIdRouteImport.update({
+  id: '/photos/$id',
+  path: '/photos/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecipesSlugIndexRoute = RecipesSlugIndexRouteImport.update({
@@ -38,12 +44,14 @@ const RecipesSlugCookRoute = RecipesSlugCookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/meat': typeof MeatRoute
+  '/photos/$id': typeof PhotosIdRoute
   '/recipes/$slug/cook': typeof RecipesSlugCookRoute
   '/recipes/$slug/': typeof RecipesSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/meat': typeof MeatRoute
+  '/photos/$id': typeof PhotosIdRoute
   '/recipes/$slug/cook': typeof RecipesSlugCookRoute
   '/recipes/$slug': typeof RecipesSlugIndexRoute
 }
@@ -51,20 +59,29 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/meat': typeof MeatRoute
+  '/photos/$id': typeof PhotosIdRoute
   '/recipes/$slug/cook': typeof RecipesSlugCookRoute
   '/recipes/$slug/': typeof RecipesSlugIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/meat' | '/recipes/$slug/cook' | '/recipes/$slug/'
+  fullPaths:
+    '/' | '/meat' | '/photos/$id' | '/recipes/$slug/cook' | '/recipes/$slug/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/meat' | '/recipes/$slug/cook' | '/recipes/$slug'
-  id: '__root__' | '/' | '/meat' | '/recipes/$slug/cook' | '/recipes/$slug/'
+  to: '/' | '/meat' | '/photos/$id' | '/recipes/$slug/cook' | '/recipes/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/meat'
+    | '/photos/$id'
+    | '/recipes/$slug/cook'
+    | '/recipes/$slug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MeatRoute: typeof MeatRoute
+  PhotosIdRoute: typeof PhotosIdRoute
   RecipesSlugCookRoute: typeof RecipesSlugCookRoute
   RecipesSlugIndexRoute: typeof RecipesSlugIndexRoute
 }
@@ -83,6 +100,13 @@ declare module '@tanstack/react-router' {
       path: '/meat'
       fullPath: '/meat'
       preLoaderRoute: typeof MeatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/photos/$id': {
+      id: '/photos/$id'
+      path: '/photos/$id'
+      fullPath: '/photos/$id'
+      preLoaderRoute: typeof PhotosIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recipes/$slug/': {
@@ -105,6 +129,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MeatRoute: MeatRoute,
+  PhotosIdRoute: PhotosIdRoute,
   RecipesSlugCookRoute: RecipesSlugCookRoute,
   RecipesSlugIndexRoute: RecipesSlugIndexRoute,
 }

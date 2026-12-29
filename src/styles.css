@@ -517,6 +517,34 @@
   .recipe-nav {
     display: flex;
     justify-content: space-between;
+    gap: 24px;
+  }
+
+  .recipe-nav-right,
+  .photo-button {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .photo-button {
+    gap: 0 14px;
+
+    label {
+      cursor: pointer;
+
+      &:has(:focus-visible) {
+        outline: 3px solid var(--color-ring);
+        outline-offset: 3px;
+      }
+
+      &[aria-disabled="true"] {
+        color: var(--color-muted-foreground);
+        text-decoration: none;
+      }
+    }
   }
 
   .recipe-head {

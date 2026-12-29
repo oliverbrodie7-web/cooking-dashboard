@@ -127,3 +127,41 @@ describe("saving Cooked before", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe("photos", () => {
+  const answerWith = (answer: object) =>
+    fetchMock.mockImplementation(async (_, options) =>
+      /newPhoto|photoId/.test(String(options?.body))
+        ? new Response(JSON.stringify({ ok: true, ...answer }))
+        : live(),
+    );
+
+  it("sends the photo with the recipe's tab name and returns its ID", async () => {
+    answerWith({ photoId: "drive-photo-1" });
+    const { writePhoto } = await load();
+    expect(await writePhoto("smoked-brisket", "/9j/AAAA")).toBe("drive-photo-1");
+    expect(JSON.parse(String(fetchMock.mock.lastCall?.[1]?.body))).toEqual({
+      key: KEY,
+      newPhoto: { tab: "Smoked Brisket", jpeg: "/9j/AAAA" },
+    });
+  });
+
+  it("returns nothing when the script is older or there is no such recipe", async () => {
+    fetchMock.mockImplementation(async () => live());
+    const { writePhoto } = await load();
+    expect(await writePhoto("smoked-brisket", "/9j/AAAA")).toBe("");
+    expect(await writePhoto("pavlova", "/9j/AAAA")).toBe("");
+  });
+
+  it("reads a photo back, but only a picture", async () => {
+    answerWith({ photo: { type: "image/jpeg", data: btoa("abc") } });
+    const { readPhoto } = await load();
+    const photo = await readPhoto("drive-photo-1");
+    expect(photo?.type).toBe("image/jpeg");
+    expect([...(photo?.bytes ?? [])]).toEqual([97, 98, 99]);
+    answerWith({ photo: { type: "text/html", data: btoa("abc") } });
+    expect(await readPhoto("drive-photo-1")).toBeNull();
+    fetchMock.mockImplementation(async () => live());
+    expect(await readPhoto("drive-photo-1")).toBeNull();
+  });
+});

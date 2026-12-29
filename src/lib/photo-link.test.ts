@@ -13,14 +13,8 @@ function photoFor(link: string) {
 }
 
 it.each([
-  [
-    "https://drive.google.com/file/d/abc_123-X/view?usp=drivesdk",
-    "https://drive.google.com/thumbnail?id=abc_123-X&sz=w1600",
-  ],
-  [
-    "https://drive.google.com/open?id=abc_123-X",
-    "https://drive.google.com/thumbnail?id=abc_123-X&sz=w1600",
-  ],
+  ["https://drive.google.com/file/d/abc_123-X/view?usp=drivesdk", "/photos/abc_123-X"],
+  ["https://drive.google.com/open?id=abc_123-X", "/photos/abc_123-X"],
   ["https://example.com/ribs.jpg", "https://example.com/ribs.jpg"],
   ["ask Ollie for a photo", ""],
 ])("turns the photo link %j into %j", (link, expected) => {
