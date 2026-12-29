@@ -96,3 +96,11 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Added: `src/lib/sheet-source.server.ts` now reads the recipes from a Google Apps Script inside the sheet, using two private settings kept in Lovable's Secrets. If they are missing, or the sheet cannot be read, the site shows the last good reading or the saved copy.
 - Checked: both files match the checksums supplied with them. 10 new tests cover a good reading, missing settings, a wrong key, a sign in page, errors, an empty sheet and keeping the key out of the logs. All CHECKS pass (77 tests). The setting names and the script's address do not appear in the files sent to the browser. With no settings, the home page still shows all 14 recipes and "Showing the copy saved on 29/12/2026."
 - Not tested yet: the real sheet. It needs the two secrets, which Ollie adds in Lovable.
+
+## Not cooked before label and switch, and Drive photos (29/12/2026)
+
+- Added: a yellow "Not cooked before" label on the home page for recipes marked "Not yet" in the sheet's Cooked before column, a switch on each recipe page that saves "Not yet" or "Yes" in that column, and Google Drive photo links that show the picture.
+- Checked: the change matches the checksum supplied with it. 16 new tests, and all CHECKS pass (93 tests). No private setting names appear in the files sent to the browser. With no settings, the saved copy shows no label and no switch.
+- Also tried in a browser at all four sizes with a pretend script in place of the real one: the labels and switch show, a tap saves and is still there after a reload, and when the script refuses, the switch goes back and says "That didn't save. Try again." The switch is 44px high and nothing scrolls sideways.
+- Worth knowing: the site has no login, so anyone with its link can use the switch. It can change only the Cooked before column.
+- Not tested yet: the real sheet, which needs Ollie's updated script, and a real photo from Google Drive.

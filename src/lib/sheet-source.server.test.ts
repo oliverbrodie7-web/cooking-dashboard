@@ -93,3 +93,37 @@ describe("reading the live sheet", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe("saving Cooked before", () => {
+  it("sends the recipe's tab name and the answer, then reads the sheet again", async () => {
+    fetchMock.mockImplementation(async (_, options) =>
+      String(options?.body).includes("cookedBefore")
+        ? new Response('{"ok":true,"saved":true}')
+        : live(),
+    );
+    const { readSheet, writeCookedBefore } = await load();
+    expect(await writeCookedBefore("smoked-brisket", true)).toBe(true);
+    expect(JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body))).toEqual({
+      key: KEY,
+      cookedBefore: { tab: "Smoked Brisket", cooked: true },
+    });
+    await readSheet();
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it("says it was not saved when the script is older, fails or has no such recipe", async () => {
+    fetchMock.mockImplementation(async () => live());
+    const { writeCookedBefore } = await load();
+    expect(await writeCookedBefore("smoked-brisket", true)).toBe(false);
+    expect(await writeCookedBefore("pavlova", true)).toBe(false);
+    fetchMock.mockRejectedValue(new Error("offline"));
+    expect(await writeCookedBefore("smoked-brisket", true)).toBe(false);
+  });
+
+  it("does nothing without the settings", async () => {
+    vi.stubEnv("RECIPE_SHEET_URL", "");
+    const { writeCookedBefore } = await load();
+    expect(await writeCookedBefore("smoked-brisket", true)).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});

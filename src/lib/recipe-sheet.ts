@@ -21,10 +21,14 @@ export type InfoSection = {
   rows: { label: string; text: string; value: string }[];
 };
 
+/** "" means the sheet does not say. */
+export type CookedBefore = "yes" | "no" | "";
+
 export type Recipe = {
   slug: string;
   title: string;
   type: string;
+  cookedBefore: CookedBefore;
   serves: string;
   time: string;
   cookedOn: string;
@@ -69,6 +73,13 @@ const cell = (row: string[] | undefined, index: number): string =>
 /** "Not recorded" and similar are notes to the sheet's owner, so never show them. */
 const known = (value: string): string => (/^not recorded$/i.test(value) ? "" : value);
 
+/** Reads the "Cooked before" column: "Yes" or "Not yet". */
+function parseCookedBefore(value: string): CookedBefore {
+  if (/^yes$/i.test(value)) return "yes";
+  if (/^(no|not yet)$/i.test(value)) return "no";
+  return "";
+}
+
 export function slugify(value: string): string {
   return value
     .normalize("NFKD")
@@ -94,7 +105,14 @@ export function parseUses(value: string): StepIngredient[] {
 }
 
 /** Only https links are used as photos, so a stray note in that column can never break a page. */
-const safePhoto = (value: string): string => (/^https:\/\/\S+$/i.test(value) ? value : "");
+function safePhoto(value: string): string {
+  if (!/^https:\/\/\S+$/i.test(value)) return "";
+  // A Google Drive link opens a page about the photo, so ask Drive for the picture itself.
+  const drive = /^https:\/\/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*\bid=)([\w-]+)/i.exec(
+    value,
+  );
+  return drive ? `https://drive.google.com/thumbnail?id=${drive[1]}&sz=w1600` : value;
+}
 
 function parseTab(rows: Rows): Pick<Recipe, "ingredients" | "steps" | "info"> & {
   title: string;
@@ -222,6 +240,7 @@ export function parseWorkbook(tabs: Workbook): RecipeBook {
       slug,
       title: parsed.title || name,
       type: cell(row, col("type")) || "Other",
+      cookedBefore: parseCookedBefore(cell(row, col("cooked before"))),
       time,
       shortTime: cell(row, col("short time")) || time,
       minutes: Number.parseFloat(cell(row, col("minutes"))) || 0,

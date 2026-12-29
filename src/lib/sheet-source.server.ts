@@ -1,5 +1,5 @@
 import snapshot from "@/data/sheet-snapshot.json";
-import { parseWorkbook, type Workbook } from "@/lib/recipe-sheet";
+import { parseWorkbook, slugify, type Workbook } from "@/lib/recipe-sheet";
 
 export type SheetSource = {
   tabs: Workbook;
@@ -41,12 +41,34 @@ export async function readSheet(): Promise<SheetSource> {
       return source;
     } catch (error) {
       lastFailure = Date.now();
-      // The reason only. Never log the address or the key.
-      const reason = error instanceof SheetProblem ? error.message : "no answer from the script";
-      console.error(`Live recipe sheet: ${reason}. Showing the last good copy instead.`);
+      console.error(`Live recipe sheet: ${reasonFor(error)}. Showing the last good copy instead.`);
     }
   }
   return lastGood?.source ?? savedCopy();
+}
+
+/**
+ * Saves "Yes" or "Not yet" in the Cooked before column for one recipe. Returns false if it could
+ * not. The script finds the recipe by its tab name and can change nothing else.
+ */
+export async function writeCookedBefore(slug: string, cooked: boolean): Promise<boolean> {
+  const url = process.env["RECIPE_SHEET_URL"]?.trim();
+  const key = process.env["RECIPE_SHEET_KEY"]?.trim();
+  if (!url || !key) return false;
+  const { tabs, from } = await readSheet();
+  const tab = Object.keys(tabs).find((name) => slugify(name) === slug);
+  if (from !== "live" || !tab) return false;
+  try {
+    const answer = await callScript(url, { key, cookedBefore: { tab, cooked } });
+    // An older copy of the script ignores the request and sends the recipes back instead.
+    if (answer.saved !== true) throw new SheetProblem("the script is an older version");
+    // Read the sheet again next time, so the change is included.
+    if (lastGood) lastGood = { ...lastGood, at: 0 };
+    return true;
+  } catch (error) {
+    console.error(`Live recipe sheet: ${reasonFor(error)}. The change was not saved.`);
+    return false;
+  }
 }
 
 export function savedCopy(): SheetSource {
@@ -55,7 +77,22 @@ export function savedCopy(): SheetSource {
 
 class SheetProblem extends Error {}
 
+/** The reason only. Never log the address or the key. */
+const reasonFor = (error: unknown) =>
+  error instanceof SheetProblem ? error.message : "no answer from the script";
+
+type ScriptMessage = { key: string; cookedBefore?: { tab: string; cooked: boolean } };
+type ScriptAnswer = { ok?: unknown; error?: unknown; tabs?: unknown; saved?: unknown };
+
 async function askScript(url: string, key: string): Promise<Workbook> {
+  const { tabs } = await callScript(url, { key });
+  if (!isWorkbook(tabs) || parseWorkbook(tabs).recipes.length === 0) {
+    throw new SheetProblem("no recipes were found in the answer");
+  }
+  return tabs;
+}
+
+async function callScript(url: string, message: ScriptMessage): Promise<ScriptAnswer> {
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) {
     throw new SheetProblem("RECIPE_SHEET_URL is not a script address ending in /exec");
   }
@@ -63,13 +100,13 @@ async function askScript(url: string, key: string): Promise<Workbook> {
   const response = await fetch(url, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ key }),
+    body: JSON.stringify(message),
     signal: AbortSignal.timeout(GIVE_UP_AFTER),
   });
   if (!response.ok) throw new SheetProblem(`the script answered with error ${response.status}`);
 
   const text = await response.text();
-  let answer: { ok?: unknown; error?: unknown; tabs?: unknown };
+  let answer: ScriptAnswer;
   try {
     answer = JSON.parse(text);
   } catch {
@@ -81,10 +118,7 @@ async function askScript(url: string, key: string): Promise<Workbook> {
       answer?.error === "wrong key" ? "the key does not match" : "the script could not read it",
     );
   }
-  if (!isWorkbook(answer.tabs) || parseWorkbook(answer.tabs).recipes.length === 0) {
-    throw new SheetProblem("no recipes were found in the answer");
-  }
-  return answer.tabs;
+  return answer;
 }
 
 function isWorkbook(value: unknown): value is Workbook {

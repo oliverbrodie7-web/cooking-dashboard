@@ -1,17 +1,17 @@
 # Ollie's Recipe Book
 
-A view only website for Ollie's gluten free recipes, made for an iPad in landscape in the kitchen. It also works on a laptop and a phone.
+A website for Ollie's gluten free recipes, made for an iPad in landscape in the kitchen. It also works on a laptop and a phone.
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## What it does
 
-- **Home page:** every recipe, with search, and filters for the type of dish and how long it takes.
-- **Recipe page:** ingredients and steps you can tick off, timers, and the gluten check.
+- **Home page:** every recipe, with search, filters for the type of dish and how long it takes, and a yellow label on recipes not cooked before.
+- **Recipe page:** ingredients and steps you can tick off, timers, the gluten check, and a switch for the Not cooked before label.
 - **Cooking screen:** one large step at a time, with the screen kept on.
 - **Meat guide:** temperatures and times for each cut.
 
-Ticks and timers are kept on the device you are using. There is no login and no database, and the site never changes the recipes.
+Ticks and timers are kept on the device you are using. There is no login and no database. The site can change only one thing in the sheet: the Cooked before column. It never changes anything else in the recipes. With no login, anyone who has the site's link can use that switch.
 
 ## Where the recipes come from
 
@@ -21,7 +21,9 @@ The site asks a small Google Apps Script inside the sheet for the recipes, at mo
 
 If the live sheet cannot be read, the site shows the last good reading, or the saved copy in `src/data/sheet-snapshot.json`. The home page says so when it is showing the saved copy. All of this is in `src/lib/sheet-source.server.ts`.
 
-For a recipe photo, put a link that starts with `https://` in the sheet's Photo link column. With no photo, or a broken link, the site draws layers in the colours of the ingredients.
+The Cooked before column in the Recipe List tab sets the label on each recipe. Not yet shows Not cooked before. Yes or blank shows nothing. The switch on a recipe page changes it.
+
+For a recipe photo, put a link that starts with `https://` in the sheet's Photo link column. A photo kept in Google Drive must be shared as "Anyone with the link" to show. With no photo, or a broken link, the site draws layers in the colours of the ingredients.
 
 ## Build with Lovable
 
