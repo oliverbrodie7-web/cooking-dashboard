@@ -18,7 +18,7 @@ import {
   type RecipeFilters,
 } from "@/lib/recipe-list";
 
-const TITLE = "Ollie's Recipe Book";
+const TITLE = "Recipe Book";
 const DESCRIPTION = "Gluten free recipes, cooking times and a meat temperature guide.";
 
 const searchSchema = z.object({

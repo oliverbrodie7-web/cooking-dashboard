@@ -10,7 +10,7 @@ export async function loadRecipe(queryClient: QueryClient, slug: string) {
   if (!recipe) {
     if (book.upToDate) throw notFound();
     // It may be new. The page waits for the latest recipes before it says otherwise.
-    return { title: "Ollie's Recipe Book", description: "" };
+    return { title: "Recipe Book", description: "" };
   }
   return { title: recipe.title, description: recipe.mainIngredients };
 }

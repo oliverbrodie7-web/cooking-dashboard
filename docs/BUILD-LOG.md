@@ -145,3 +145,8 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Checked: the change matches the checksum supplied with it. 8 new tests, and all CHECKS pass (133 tests). No private setting names appear in the files sent to the browser.
 - Also tried in a browser with a pretend sheet that takes 10 seconds and has a pizza recipe the saved copy does not. The home page showed the saved copy after about 5 seconds, and the pizza appeared by itself after about 17. Opening the pizza's own address worked the same way. After that, pages opened at once. No errors in the browser.
 - Not tested yet: the real sheet on the live site.
+
+## New name (30/12/2026)
+
+- Changed: the site is now called "Recipe Book", on the home page, in the browser tab and in link previews. The saved copy of the sheet still has the old name in its first cell, because it must match the sheet. The site does not show that cell.
+- Checked: all CHECKS pass (133 tests), and the home page was looked at on an iPad and a phone size.

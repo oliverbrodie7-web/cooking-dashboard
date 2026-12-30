@@ -1,4 +1,4 @@
-# Ollie's Recipe Book
+# Recipe Book
 
 A website for Ollie's gluten free recipes, made for an iPad in landscape in the kitchen. It also works on a laptop and a phone.
 

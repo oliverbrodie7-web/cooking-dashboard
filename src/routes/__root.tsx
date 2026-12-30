@@ -67,7 +67,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: "Ollie's Recipe Book" },
+      { title: "Recipe Book" },
       {
         name: "description",
         content: "Gluten free recipes, cooking times and a meat temperature guide.",
@@ -75,7 +75,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "Ollie" },
       // The name under the icon when the site is added to an iPad's home screen.
       { name: "apple-mobile-web-app-title", content: "Recipes" },
-      { property: "og:title", content: "Ollie's Recipe Book" },
+      { property: "og:title", content: "Recipe Book" },
       {
         property: "og:description",
         content: "Gluten free recipes, cooking times and a meat temperature guide.",
