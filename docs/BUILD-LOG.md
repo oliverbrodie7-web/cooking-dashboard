@@ -131,3 +131,10 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Checked: the change matches the checksum supplied with it. 10 new tests, and all CHECKS pass (116 tests). No private setting names appear in the files sent to the browser.
 - Also tried in a browser at 1180 x 746, 1024 x 694 and 375 x 780. On the saved copy there is no email button, which is correct. With a pretend script, the email button sends the right list, and an older script gives "That didn't send. Try again, or copy the list." Unticking a row crosses out only that row, Copy works, the recipe's own ticks are not touched, and nothing scrolls sideways.
 - Not tested yet: a real email, which needs Ollie's updated script, and Copy on a real iPad.
+
+## Change the batch size (30/12/2026)
+
+- Added: a recipe whose tab has a "Makes" row, such as "2 pizzas (25 cm)", now has minus and plus buttons under the Ingredients heading. Every amount follows: ingredients, steps, the cooking screen and the shopping list. "Makes 4 pizzas" replaces the Serves line. The size is remembered on the device, ticks are kept, and "Back to 2" returns to the sheet's size.
+- A recipe with no "Makes" row looks the same as before. Times and step wording never change, so the sheet should not put a total in a step's words.
+- Checked: 9 new tests, 125 in all, plus a browser at 1180 x 746, 1024 x 694, 820 x 1100 and 375 x 780. Nothing scrolls sideways.
+- Not tested yet: the live site, and a real shopping list email at a changed size.

@@ -3,8 +3,10 @@ import { useEffect, useRef } from "react";
 import { StepUses } from "@/components/recipe/step-uses";
 import { TimerBar } from "@/components/timers/timer-bar";
 import { TimerButton } from "@/components/timers/timer-button";
+import { useBatch } from "@/hooks/use-batch";
 import { useTicks } from "@/hooks/use-ticks";
 import { useWakeLock } from "@/hooks/use-wake-lock";
+import { makesText } from "@/lib/batch-size";
 import { stepLabels } from "@/lib/recipe-rows";
 import type { Recipe } from "@/lib/recipe-sheet";
 
@@ -18,10 +20,12 @@ type CookScreenProps = {
 
 /** One large step at a time, for reading across the kitchen. */
 export function CookScreen({ recipe, current, onStep, onClose }: CookScreenProps) {
+  // Ticks and timers go by the sheet's own words, so a new batch size keeps them.
   const ticks = useTicks(recipe);
+  const { sized } = useBatch(recipe);
   const labels = stepLabels(recipe.steps);
   const names = useRef<HTMLDivElement>(null);
-  const step = recipe.steps[current];
+  const step = sized.steps[current];
   const label = labels[current] ?? "";
   const key = ticks.keys.steps[current];
   const last = current === recipe.steps.length - 1;
@@ -88,6 +92,9 @@ export function CookScreen({ recipe, current, onStep, onClose }: CookScreenProps
         <div key={key} className={step.uses.length ? "cook-step cook-step-uses" : "cook-step"}>
           <div className="cook-words">
             <h1>{label}</h1>
+            {sized.makes && step.uses.length > 0 && (
+              <p className="cook-makes">Making {makesText(sized.makes)}</p>
+            )}
             <p className="cook-text">{step.text}</p>
             {step.time && (
               <div className="cook-time">

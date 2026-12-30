@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { LARGEST_BATCH, resize, SMALLEST_BATCH } from "@/lib/batch-size";
 import { parseWorkbook } from "@/lib/recipe-sheet";
 import { readSheet, sendEmail, writeCookedBefore, writePhoto } from "@/lib/sheet-source.server";
 import { listAsEmail } from "@/lib/shopping-list";
@@ -38,11 +39,16 @@ export const savePhoto = createServerFn({ method: "POST" })
  */
 export const emailShoppingList = createServerFn({ method: "POST" })
   .validator(
-    z.object({ slug: z.string().min(1).max(200), chosen: z.array(z.string().max(500)).max(200) }),
+    z.object({
+      slug: z.string().min(1).max(200),
+      chosen: z.array(z.string().max(500)).max(200),
+      makes: z.number().int().min(SMALLEST_BATCH).max(LARGEST_BATCH).optional(),
+    }),
   )
   .handler(async ({ data }) => {
     const { tabs } = await readSheet();
     const recipe = parseWorkbook(tabs).recipes.find((item) => item.slug === data.slug);
-    const email = recipe && listAsEmail(recipe, new Set(data.chosen));
+    const sized = recipe && data.makes ? resize(recipe, data.makes) : recipe;
+    const email = sized && listAsEmail(sized, new Set(data.chosen));
     return email ? sendEmail(email) : false;
   });

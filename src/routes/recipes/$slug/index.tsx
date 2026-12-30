@@ -3,6 +3,7 @@ import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 
 import { HomeLink } from "@/components/home-link";
 import { BackToRecipe } from "@/components/recipe/back-to-recipe";
+import { BatchSize } from "@/components/recipe/batch-size";
 import { GoesWith } from "@/components/recipe/goes-with";
 import { IngredientList } from "@/components/recipe/ingredient-list";
 import { InfoSections } from "@/components/recipe/info-sections";
@@ -11,6 +12,7 @@ import { RecipeHeader } from "@/components/recipe/recipe-header";
 import { RecipeNotFound } from "@/components/recipe/recipe-not-found";
 import { ShoppingList } from "@/components/recipe/shopping-list";
 import { StepList } from "@/components/recipe/step-list";
+import { useBatch } from "@/hooks/use-batch";
 import { useTicks } from "@/hooks/use-ticks";
 import { loadRecipe } from "@/lib/load-recipe";
 import { recipeBookQuery } from "@/lib/recipe-book.query";
@@ -48,7 +50,9 @@ function RecipePage() {
 }
 
 function RecipeView({ recipe, recipes }: { recipe: Recipe; recipes: Recipe[] }) {
+  // Ticks and timers go by the sheet's own words, so a new batch size keeps them.
   const ticks = useTicks(recipe);
+  const { sized, usual, set } = useBatch(recipe);
   const nextStep = ticks.keys.steps.findIndex((key) => !ticks.has(key));
 
   return (
@@ -70,15 +74,17 @@ function RecipeView({ recipe, recipes }: { recipe: Recipe; recipes: Recipe[] }) 
           <PhotoButton recipe={recipe} />
         </div>
       </nav>
-      <RecipeHeader recipe={recipe} startAt={Math.max(0, nextStep) + 1} />
+      <RecipeHeader recipe={sized} startAt={Math.max(0, nextStep) + 1} />
       <div className="recipe-columns">
         <div className="recipe-ingredients">
-          <ShoppingList recipe={recipe} />
-          <IngredientList groups={recipe.ingredients} ticks={ticks} />
+          <ShoppingList recipe={sized} />
+          <IngredientList groups={sized.ingredients} ticks={ticks}>
+            {sized.makes && <BatchSize makes={sized.makes} usual={usual} onChange={set} />}
+          </IngredientList>
           <GoesWith recipe={recipe} recipes={recipes} />
         </div>
         <div>
-          <StepList recipe={recipe} ticks={ticks} />
+          <StepList recipe={sized} ticks={ticks} />
           <InfoSections sections={recipe.info} />
         </div>
       </div>

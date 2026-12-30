@@ -2,11 +2,16 @@
  * Turns the raw Google Sheet (every tab as rows of text) into recipes and the meat guide.
  * Pure code: no network, no React, no server only imports.
  */
+import { parseMakes } from "@/lib/batch-size";
+
 export type Rows = string[][];
 export type Workbook = Record<string, Rows>;
 
 export type StepIngredient = { amount: string; name: string };
 export type IngredientGroup = { heading: string; items: { amount: string; name: string }[] };
+/** How much a recipe makes, such as 2 "pizzas" "(25 cm)". */
+export type Makes = { count: number; thing: string; note: string };
+
 export type Step = {
   group: "Prep" | "Method";
   /** Short name such as "Smoke". Empty for numbered prep steps. */
@@ -30,6 +35,8 @@ export type Recipe = {
   type: string;
   cookedBefore: CookedBefore;
   serves: string;
+  /** Null when the sheet has no "Makes" row, so the batch size cannot be changed. */
+  makes: Makes | null;
   time: string;
   cookedOn: string;
   shortTime: string;
@@ -122,6 +129,7 @@ function safePhoto(value: string): string {
 function parseTab(rows: Rows): Pick<Recipe, "ingredients" | "steps" | "info"> & {
   title: string;
   serves: string;
+  makes: Makes | null;
   time: string;
   cookedOn: string;
 } {
@@ -166,6 +174,7 @@ function parseTab(rows: Rows): Pick<Recipe, "ingredients" | "steps" | "info"> & 
   return {
     title: cell(rows[0], 0),
     serves: known(meta["serves"] ?? ""),
+    makes: parseMakes(meta["makes"] ?? ""),
     time: known(meta["time"] ?? ""),
     cookedOn: known(meta["cooked on"] ?? ""),
     ingredients,

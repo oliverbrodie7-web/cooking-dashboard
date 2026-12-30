@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { NotCookedSwitch } from "@/components/recipe/not-cooked-switch";
 import { RecipeArt } from "@/components/recipe-art";
+import { makesText } from "@/lib/batch-size";
 import type { Recipe } from "@/lib/recipe-sheet";
 import { servesText } from "@/lib/recipe-text";
 
@@ -18,7 +19,11 @@ export function RecipeHeader({ recipe, startAt }: RecipeHeaderProps) {
         <h1>{recipe.title}</h1>
         <div className="recipe-facts">
           {recipe.time && <p className="font-bold text-foreground">{recipe.time}</p>}
-          {recipe.serves && <p>{servesText(recipe.serves)}</p>}
+          {recipe.makes ? (
+            <p>{`Makes ${makesText(recipe.makes)} ${recipe.makes.note}`.trim()}</p>
+          ) : (
+            recipe.serves && <p>{servesText(recipe.serves)}</p>
+          )}
           {recipe.cookedOn && <p>{recipe.cookedOn}</p>}
           <NotCookedSwitch recipe={recipe} />
         </div>

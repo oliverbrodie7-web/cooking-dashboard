@@ -1,7 +1,12 @@
+import { makesText } from "@/lib/batch-size";
 import { rowKeys } from "@/lib/recipe-rows";
 import type { Recipe } from "@/lib/recipe-sheet";
 
-type ListRecipe = Pick<Recipe, "title" | "ingredients" | "steps">;
+type ListRecipe = Pick<Recipe, "title" | "ingredients" | "steps"> & Partial<Pick<Recipe, "makes">>;
+
+/** "Pizza dough (makes 4 pizzas)", or only the title when the size is fixed. */
+const heading = ({ title, makes }: ListRecipe) =>
+  makes ? `${title} (makes ${makesText(makes)})` : title;
 
 /** The chosen ingredients as lines of text, under their own headings. Empty groups are left out. */
 function chosenGroups(recipe: ListRecipe, chosen: ReadonlySet<string>) {
@@ -22,7 +27,7 @@ export function listAsText(recipe: ListRecipe, chosen: ReadonlySet<string>): str
   const groups = chosenGroups(recipe, chosen).map((group) =>
     [group.heading, ...group.lines.map((line) => `- ${line}`)].join("\n"),
   );
-  return [recipe.title, ...groups].join("\n\n");
+  return [heading(recipe), ...groups].join("\n\n");
 }
 
 const safe = (text: string) =>
@@ -49,6 +54,6 @@ export function listAsEmail(recipe: ListRecipe, chosen: ReadonlySet<string>) {
     text: listAsText(recipe, chosen),
     html:
       `<div style="font-family:Arial,sans-serif;font-size:18px;line-height:1.4;max-width:560px;color:#1c1816">` +
-      `<h1 style="font-size:26px;margin:0">${safe(recipe.title)}</h1>${html}</div>`,
+      `<h1 style="font-size:26px;margin:0">${safe(heading(recipe))}</h1>${html}</div>`,
   };
 }

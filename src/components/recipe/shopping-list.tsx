@@ -35,7 +35,7 @@ export function ShoppingList({ recipe }: { recipe: Recipe }) {
   async function email() {
     setState("sending");
     const sent = await emailShoppingList({
-      data: { slug: recipe.slug, chosen: [...chosen] },
+      data: { slug: recipe.slug, chosen: [...chosen], makes: recipe.makes?.count },
     }).catch(() => false);
     setState(sent ? "sent" : "failed");
   }
