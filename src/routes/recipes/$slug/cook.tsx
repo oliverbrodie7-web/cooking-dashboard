@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 import { CookScreen } from "@/components/cook/cook-screen";
+import { RecipeMissing } from "@/components/recipe/recipe-missing";
 import { RecipeNotFound } from "@/components/recipe/recipe-not-found";
 import { useGoBack } from "@/hooks/use-go-back";
 import { loadRecipe } from "@/lib/load-recipe";
@@ -26,7 +27,7 @@ function CookPage() {
   const goBack = useGoBack("recipe");
   const { data } = useSuspenseQuery(recipeBookQuery);
   const recipe = data.recipes.find((item) => item.slug === slug);
-  if (!recipe) return <RecipeNotFound />;
+  if (!recipe) return <RecipeMissing upToDate={data.upToDate} />;
 
   return (
     <CookScreen

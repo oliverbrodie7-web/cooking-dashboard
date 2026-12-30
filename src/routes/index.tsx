@@ -102,6 +102,12 @@ function Index() {
         <p role="status" className="sr-only">
           {recipes.length === 1 ? "1 recipe" : `${recipes.length} recipes`}
         </p>
+        {data.from === "saved" && (
+          <p className="saved-note">
+            Showing the copy saved on {shortDate(data.savedOn)}.
+            {!data.upToDate && " Getting your latest recipes."}
+          </p>
+        )}
         {recipes.length > 0 ? (
           <RecipeGroups recipes={recipes} />
         ) : (
@@ -113,9 +119,6 @@ function Index() {
               Clear search and filters
             </button>
           </div>
-        )}
-        {data.from === "saved" && (
-          <p className="saved-note">Showing the copy saved on {shortDate(data.savedOn)}.</p>
         )}
       </main>
     </>

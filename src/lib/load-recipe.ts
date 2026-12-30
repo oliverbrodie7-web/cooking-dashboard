@@ -7,6 +7,10 @@ import { recipeBookQuery } from "@/lib/recipe-book.query";
 export async function loadRecipe(queryClient: QueryClient, slug: string) {
   const book = await queryClient.ensureQueryData(recipeBookQuery);
   const recipe = book.recipes.find((item) => item.slug === slug);
-  if (!recipe) throw notFound();
+  if (!recipe) {
+    if (book.upToDate) throw notFound();
+    // It may be new. The page waits for the latest recipes before it says otherwise.
+    return { title: "Ollie's Recipe Book", description: "" };
+  }
   return { title: recipe.title, description: recipe.mainIngredients };
 }

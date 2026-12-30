@@ -40,7 +40,12 @@ describe("reading the live sheet", () => {
   it("reads live, with the key in the body and not the address", async () => {
     fetchMock.mockImplementation(async () => live());
     const { readSheet } = await load();
-    expect(await readSheet()).toEqual({ tabs: snapshot.tabs, from: "live", savedOn: "" });
+    expect(await readSheet()).toEqual({
+      tabs: snapshot.tabs,
+      from: "live",
+      savedOn: "",
+      upToDate: true,
+    });
     const [address, options] = fetchMock.mock.calls[0] ?? [];
     expect(address).toBe(URL_OK);
     expect(options?.body).toBe(JSON.stringify({ key: KEY }));
@@ -66,12 +71,12 @@ describe("reading the live sheet", () => {
   ])("falls back to the saved copy after %s, then waits before retrying", async (_, answer) => {
     fetchMock.mockImplementation(async () => answer());
     const { readSheet } = await load();
-    expect((await readSheet()).from).toBe("saved");
-    await readSheet();
+    expect((await readSheet({ patient: false })).from).toBe("saved");
+    await readSheet({ patient: false });
     expect(fetchMock).toHaveBeenCalledTimes(1);
     vi.setSystemTime(Date.now() + 31_000);
     fetchMock.mockImplementation(async () => live());
-    expect((await readSheet()).from).toBe("live");
+    expect((await readSheet({ patient: false })).from).toBe("live");
   });
 
   it("keeps the last live reading when a later one fails, and never logs the secrets", async () => {
@@ -182,5 +187,46 @@ describe("emailing a list", () => {
     expect(await sendEmail(email)).toBe(false);
     fetchMock.mockRejectedValue(new Error("offline"));
     expect(await sendEmail(email)).toBe(false);
+  });
+});
+
+describe("never keeping a page waiting", () => {
+  const impatient = { patient: false };
+
+  it("gives a page the last reading at once, and lets the browser fetch a new one", async () => {
+    fetchMock.mockImplementation(async () => live());
+    const { readSheet } = await load();
+    await readSheet();
+    vi.setSystemTime(Date.now() + 3_600_000);
+    expect(await readSheet(impatient)).toMatchObject({ from: "live", upToDate: false });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(await readSheet()).toMatchObject({ from: "live", upToDate: true });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives a page the saved copy after a failure, but the browser may ask again", async () => {
+    fetchMock.mockRejectedValueOnce(new Error("too slow"));
+    const { readSheet } = await load();
+    expect(await readSheet(impatient)).toMatchObject({ from: "saved", upToDate: false });
+    expect(await readSheet(impatient)).toMatchObject({ from: "saved", upToDate: false });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fetchMock.mockImplementation(async () => live());
+    expect(await readSheet()).toMatchObject({ from: "live", upToDate: true });
+  });
+
+  it("waits 4 seconds for a page and 28 for the browser", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout");
+    fetchMock.mockRejectedValue(new Error("too slow"));
+    const { readSheet } = await load();
+    await readSheet(impatient);
+    expect(timeout).toHaveBeenLastCalledWith(4_000);
+    await readSheet();
+    expect(timeout).toHaveBeenLastCalledWith(28_000);
+  });
+
+  it("has nothing to wait for when the settings are missing", async () => {
+    vi.stubEnv("RECIPE_SHEET_URL", "");
+    const { readSheet } = await load();
+    expect(await readSheet(impatient)).toMatchObject({ from: "saved", upToDate: true });
   });
 });

@@ -20,6 +20,8 @@ The recipes belong in Ollie's Google Sheet. To change one, change the sheet, not
 
 The site asks a small Google Apps Script inside the sheet for the recipes, at most about once a minute. The script's address and key are kept in Lovable's Secrets as `RECIPE_SHEET_URL` and `RECIPE_SHEET_KEY`. Never put the sheet's link, its ID, the script's address or the key in this repository.
 
+A page waits up to 4 seconds for the sheet. If that is not enough it shows the last copy it has, then the browser fetches the latest recipes in the background and swaps them in.
+
 If the live sheet cannot be read, the site shows the last good reading, or the saved copy in `src/data/sheet-snapshot.json`. The home page says so when it is showing the saved copy. All of this is in `src/lib/sheet-source.server.ts`.
 
 The Cooked before column in the Recipe List tab sets the label on each recipe. Not yet shows Not cooked before. Yes or blank shows nothing. The switch on a recipe page changes it.

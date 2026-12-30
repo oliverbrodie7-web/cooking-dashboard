@@ -7,12 +7,14 @@ import { readSheet, sendEmail, writeCookedBefore, writePhoto } from "@/lib/sheet
 import { listAsEmail } from "@/lib/shopping-list";
 
 /** Runs on the server only, so the sheet's address and any keys never reach the browser. */
-export const getRecipeBook = createServerFn({ method: "GET" }).handler(async () => {
-  const { tabs, from, savedOn } = await readSheet();
-  const book = parseWorkbook(tabs);
-  for (const problem of book.problems) console.warn(`Recipe sheet: ${problem}`);
-  return { ...book, from, savedOn };
-});
+export const getRecipeBook = createServerFn({ method: "GET" })
+  .validator(z.object({ patient: z.boolean() }))
+  .handler(async ({ data }) => {
+    const { tabs, from, savedOn, upToDate } = await readSheet(data);
+    const book = parseWorkbook(tabs);
+    for (const problem of book.problems) console.warn(`Recipe sheet: ${problem}`);
+    return { ...book, from, savedOn, upToDate };
+  });
 
 /** Saves the "Not cooked before" switch. Says whether it was saved. */
 export const saveCookedBefore = createServerFn({ method: "POST" })

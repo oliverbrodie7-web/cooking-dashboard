@@ -497,7 +497,7 @@
   }
 
   .saved-note {
-    margin-top: 14px;
+    margin: 14px 0;
     color: var(--color-muted-foreground);
     font-size: 16px;
   }

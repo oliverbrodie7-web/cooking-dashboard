@@ -138,3 +138,10 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - A recipe with no "Makes" row looks the same as before. Times and step wording never change, so the sheet should not put a total in a step's words.
 - Checked: 9 new tests, 125 in all, plus a browser at 1180 x 746, 1024 x 694, 820 x 1100 and 375 x 780. Nothing scrolls sideways.
 - Not tested yet: the live site, and a real shopping list email at a changed size.
+
+## Latest recipes in the background (30/12/2026)
+
+- Fixed: the sheet often takes about 10 seconds to answer, so the site gave up, showed its saved copy and never tried again. Newer recipes went missing. A page now waits 4 seconds at most. If it has to show an older copy, the browser fetches the latest recipes in the background and swaps them in. A new recipe says "Getting your latest recipes" while they load, not "That recipe isn't in the book".
+- Checked: the change matches the checksum supplied with it. 8 new tests, and all CHECKS pass (133 tests). No private setting names appear in the files sent to the browser.
+- Also tried in a browser with a pretend sheet that takes 10 seconds and has a pizza recipe the saved copy does not. The home page showed the saved copy after about 5 seconds, and the pizza appeared by itself after about 17. Opening the pizza's own address worked the same way. After that, pages opened at once. No errors in the browser.
+- Not tested yet: the real sheet on the live site.

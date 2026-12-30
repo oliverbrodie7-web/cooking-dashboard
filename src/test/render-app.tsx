@@ -13,15 +13,20 @@ Object.assign(routeTree.options, {
   shellComponent: ({ children }: { children: ReactNode }) => <>{children}</>,
 });
 
-type Options = { book?: RecipeBook; from?: "live" | "saved" };
+type Options = { book?: RecipeBook; from?: "live" | "saved"; upToDate?: boolean };
 
 /** Opens the real site at an address, using the saved sheet in place of the server. */
 export async function renderApp(
   address: string,
-  { book = savedBook, from = "live" }: Options = {},
+  { book = savedBook, from = "live", upToDate = true }: Options = {},
 ) {
   const queryClient = new QueryClient();
-  queryClient.setQueryData(recipeBookQuery.queryKey, { ...book, from, savedOn: "2026-12-29" });
+  queryClient.setQueryData(recipeBookQuery.queryKey, {
+    ...book,
+    from,
+    savedOn: "2026-12-29",
+    upToDate,
+  });
   const router = createRouter({
     routeTree,
     context: { queryClient },

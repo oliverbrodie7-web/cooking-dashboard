@@ -9,6 +9,7 @@ import { IngredientList } from "@/components/recipe/ingredient-list";
 import { InfoSections } from "@/components/recipe/info-sections";
 import { PhotoButton } from "@/components/recipe/photo-button";
 import { RecipeHeader } from "@/components/recipe/recipe-header";
+import { RecipeMissing } from "@/components/recipe/recipe-missing";
 import { RecipeNotFound } from "@/components/recipe/recipe-not-found";
 import { ShoppingList } from "@/components/recipe/shopping-list";
 import { StepList } from "@/components/recipe/step-list";
@@ -45,7 +46,7 @@ function RecipePage() {
   return recipe ? (
     <RecipeView key={slug} recipe={recipe} recipes={data.recipes} />
   ) : (
-    <RecipeNotFound />
+    <RecipeMissing upToDate={data.upToDate} />
   );
 }
 

@@ -7,13 +7,18 @@ export type SheetSource = {
   from: "live" | "saved";
   /** The date of the saved copy as YYYY-MM-DD, or "" when live. */
   savedOn: string;
+  /** False when a newer reading may be ready soon, so the browser should ask again. */
+  upToDate: boolean;
 };
 
 /** How long one reading of the sheet is reused before asking again. */
 const FRESH_FOR = 60_000;
 /** After a failure, wait this long before trying again, so pages stay quick. */
 const RETRY_AFTER = 30_000;
-const GIVE_UP_AFTER = 10_000;
+/** A page never waits longer than this. The browser then asks again in the background. */
+const PAGE_WAITS = 4_000;
+/** The script can be slow when the sheet has just changed, or has not been read for a while. */
+const GIVE_UP_AFTER = 28_000;
 /** A photo takes longer to send and to file away. */
 const GIVE_UP_ON_PHOTO_AFTER = 25_000;
 const GIVE_UP_ON_EMAIL_AFTER = 20_000;
@@ -28,16 +33,22 @@ let lastFailure: number | null = null;
  * Asks the Google Apps Script inside Ollie's recipe sheet, using two private settings:
  * RECIPE_SHEET_URL and RECIPE_SHEET_KEY. Without them, or if the live read fails, the site
  * shows the last good reading, or the saved copy. It never throws.
+ *
+ * A page is not patient: it takes what is ready, even if it is a little old. The browser then
+ * asks again patiently, while the person is already reading.
  */
-export async function readSheet(): Promise<SheetSource> {
+export async function readSheet({ patient = true } = {}): Promise<SheetSource> {
   const { url, key } = settings();
-  if (!url || !key) return savedCopy();
+  // With no settings there is no live sheet to wait for.
+  if (!url || !key) return { ...savedCopy(), upToDate: true };
 
   const now = Date.now();
   if (lastGood && now - lastGood.at < FRESH_FOR) return lastGood.source;
-  if (lastFailure === null || now - lastFailure >= RETRY_AFTER) {
+  if (lastGood && !patient) return { ...lastGood.source, upToDate: false };
+  if (patient || lastFailure === null || now - lastFailure >= RETRY_AFTER) {
     try {
-      const source: SheetSource = { tabs: await askScript(), from: "live", savedOn: "" };
+      const tabs = await askScript(patient ? GIVE_UP_AFTER : PAGE_WAITS);
+      const source: SheetSource = { tabs, from: "live", savedOn: "", upToDate: true };
       lastGood = { source, at: Date.now() };
       lastFailure = null;
       return source;
@@ -46,7 +57,7 @@ export async function readSheet(): Promise<SheetSource> {
       console.error(`Live recipe sheet: ${reasonFor(error)}. Showing the last good copy instead.`);
     }
   }
-  return lastGood?.source ?? savedCopy();
+  return lastGood ? { ...lastGood.source, upToDate: false } : savedCopy();
 }
 
 /**
@@ -126,7 +137,12 @@ function readAgainNextTime() {
 }
 
 export function savedCopy(): SheetSource {
-  return { tabs: snapshot.tabs as Workbook, from: "saved", savedOn: snapshot.savedOn };
+  return {
+    tabs: snapshot.tabs as Workbook,
+    from: "saved",
+    savedOn: snapshot.savedOn,
+    upToDate: false,
+  };
 }
 
 const settings = () => ({
@@ -157,8 +173,8 @@ type ScriptAnswer = {
   sent?: unknown;
 };
 
-async function askScript(): Promise<Workbook> {
-  const { tabs } = await callScript({});
+async function askScript(giveUpAfter: number): Promise<Workbook> {
+  const { tabs } = await callScript({}, giveUpAfter);
   if (!isWorkbook(tabs) || parseWorkbook(tabs).recipes.length === 0) {
     throw new SheetProblem("no recipes were found in the answer");
   }
