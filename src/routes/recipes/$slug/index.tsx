@@ -9,6 +9,7 @@ import { InfoSections } from "@/components/recipe/info-sections";
 import { PhotoButton } from "@/components/recipe/photo-button";
 import { RecipeHeader } from "@/components/recipe/recipe-header";
 import { RecipeNotFound } from "@/components/recipe/recipe-not-found";
+import { ShoppingList } from "@/components/recipe/shopping-list";
 import { StepList } from "@/components/recipe/step-list";
 import { useTicks } from "@/hooks/use-ticks";
 import { loadRecipe } from "@/lib/load-recipe";
@@ -72,6 +73,7 @@ function RecipeView({ recipe, recipes }: { recipe: Recipe; recipes: Recipe[] }) 
       <RecipeHeader recipe={recipe} startAt={Math.max(0, nextStep) + 1} />
       <div className="recipe-columns">
         <div className="recipe-ingredients">
+          <ShoppingList recipe={recipe} />
           <IngredientList groups={recipe.ingredients} ticks={ticks} />
           <GoesWith recipe={recipe} recipes={recipes} />
         </div>

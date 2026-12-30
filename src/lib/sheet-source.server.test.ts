@@ -165,3 +165,22 @@ describe("photos", () => {
     expect(await readPhoto("drive-photo-1")).toBeNull();
   });
 });
+
+describe("emailing a list", () => {
+  const email = { subject: "Shopping list: Ribs", text: "- 2 racks", html: "<p>2 racks</p>" };
+
+  it("sends it to the script, with no address of its own", async () => {
+    fetchMock.mockImplementation(async () => new Response('{"ok":true,"sent":true}'));
+    const { sendEmail } = await load();
+    expect(await sendEmail(email)).toBe(true);
+    expect(JSON.parse(String(fetchMock.mock.lastCall?.[1]?.body))).toEqual({ key: KEY, email });
+  });
+
+  it("says it was not sent when the script is older or fails", async () => {
+    fetchMock.mockImplementation(async () => live());
+    const { sendEmail } = await load();
+    expect(await sendEmail(email)).toBe(false);
+    fetchMock.mockRejectedValue(new Error("offline"));
+    expect(await sendEmail(email)).toBe(false);
+  });
+});

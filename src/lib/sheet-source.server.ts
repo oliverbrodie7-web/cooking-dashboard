@@ -16,6 +16,7 @@ const RETRY_AFTER = 30_000;
 const GIVE_UP_AFTER = 10_000;
 /** A photo takes longer to send and to file away. */
 const GIVE_UP_ON_PHOTO_AFTER = 25_000;
+const GIVE_UP_ON_EMAIL_AFTER = 20_000;
 
 // Finished results only. A shared promise can hang on Workers if its first request is cancelled.
 let lastGood: { source: SheetSource; at: number } | null = null;
@@ -107,6 +108,18 @@ async function liveTab(slug: string): Promise<string | undefined> {
   return from === "live" ? Object.keys(tabs).find((name) => slugify(name) === slug) : undefined;
 }
 
+/** Emails a list to Ollie. The script decides the address, so it can go nowhere else. */
+export async function sendEmail(email: Email): Promise<boolean> {
+  try {
+    const { sent } = await callScript({ email }, GIVE_UP_ON_EMAIL_AFTER);
+    if (sent !== true) throw new SheetProblem("the script is an older version");
+    return true;
+  } catch (error) {
+    console.error(`Live recipe sheet: ${reasonFor(error)}. The email was not sent.`);
+    return false;
+  }
+}
+
 /** So the next page includes the change that was just made. */
 function readAgainNextTime() {
   if (lastGood) lastGood = { ...lastGood, at: 0 };
@@ -131,7 +144,9 @@ type ScriptMessage = {
   cookedBefore?: { tab: string; cooked: boolean };
   newPhoto?: { tab: string; jpeg: string };
   photoId?: string;
+  email?: Email;
 };
+type Email = { subject: string; text: string; html: string };
 type ScriptAnswer = {
   ok?: unknown;
   error?: unknown;
@@ -139,6 +154,7 @@ type ScriptAnswer = {
   saved?: unknown;
   photoId?: unknown;
   photo?: unknown;
+  sent?: unknown;
 };
 
 async function askScript(): Promise<Workbook> {

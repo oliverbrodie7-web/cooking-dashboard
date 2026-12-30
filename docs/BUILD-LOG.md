@@ -124,3 +124,10 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Added: a "Goes well with" section under the ingredients, read from the Goes with column in the Recipe List tab. Links work both ways, and a "Back to" link returns to the recipe the reader came from. A name that matches no recipe is skipped and noted in the server log.
 - Checked: the change matches the checksum supplied with it. 7 new tests, and all CHECKS pass (106 tests). Tried by touch at 1180 x 746, 1024 x 694 and 375 x 780 with a pretend sheet: links open, the way back works, a recipe with no match shows nothing, and nothing scrolls sideways.
 - Not tested yet: the real sheet's Goes with column.
+
+## Shopping list (30/12/2026)
+
+- Added: a Shopping list button beside the first ingredients heading. Everything starts ticked, Ollie unticks what he doesn't need, then emails the list to himself or copies it. The words come from the sheet and the script decides the address, so a list can go nowhere else.
+- Checked: the change matches the checksum supplied with it. 10 new tests, and all CHECKS pass (116 tests). No private setting names appear in the files sent to the browser.
+- Also tried in a browser at 1180 x 746, 1024 x 694 and 375 x 780. On the saved copy there is no email button, which is correct. With a pretend script, the email button sends the right list, and an older script gives "That didn't send. Try again, or copy the list." Unticking a row crosses out only that row, Copy works, the recipe's own ticks are not touched, and nothing scrolls sideways.
+- Not tested yet: a real email, which needs Ollie's updated script, and Copy on a real iPad.

@@ -739,6 +739,8 @@
 
   /* Stays in view while the steps scroll, and scrolls on its own when it is taller */
   .recipe-ingredients {
+    position: relative;
+
     @media (min-width: 900px) {
       position: sticky;
       top: env(safe-area-inset-top);
@@ -787,6 +789,131 @@
       grid-template-columns: 32px 92px minmax(0, 1fr);
       padding: 10px 0;
       font-size: 18px;
+    }
+  }
+
+  /* Sits level with the first ingredients heading */
+  .shopping-open {
+    position: absolute;
+    top: -6px;
+    right: 0;
+
+    @media (min-width: 900px) {
+      top: 4px;
+      right: 4px;
+    }
+  }
+
+  /* So a long heading never runs under it */
+  .shopping-open + .recipe-section h2 {
+    padding-right: 124px;
+  }
+
+  .shopping-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background-color: oklch(0 0 0 / 55%);
+  }
+
+  .shopping {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    width: min(600px, calc(100vw - 24px));
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border-radius: var(--radius);
+    background-color: var(--color-background);
+    font-size: 18px;
+    transform: translate(-50%, -50%);
+  }
+
+  .shopping-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 20px;
+    align-items: center;
+    padding: 14px 24px 4px;
+    border-bottom: 2px solid var(--color-foreground);
+
+    h2 {
+      font-size: 32px;
+    }
+
+    .text-link {
+      justify-self: end;
+    }
+  }
+
+  .shopping-items {
+    padding: 0 24px 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    h3 {
+      margin-top: 18px;
+      font-size: 24px;
+    }
+  }
+
+  .shopping-item {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    min-height: 50px;
+    border-bottom: 1px solid var(--color-border);
+    cursor: pointer;
+
+    .tick {
+      box-shadow: inset 0 0 0 2px var(--color-muted-foreground);
+    }
+
+    /* Left off the list */
+    &:has(input:not(:checked)) > span {
+      opacity: 0.62;
+      text-decoration: line-through;
+    }
+  }
+
+  .shopping-foot {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0 12px;
+    padding: 12px 24px 20px;
+    border-top: 2px solid var(--color-foreground);
+
+    p {
+      grid-column: 1 / -1;
+      font-weight: 700;
+
+      &:not(:empty) {
+        margin-bottom: 10px;
+      }
+    }
+
+    button {
+      grid-row: 2;
+      min-height: 60px;
+      padding: 0 10px;
+    }
+  }
+
+  .shopping-copy {
+    border: 2px solid var(--color-foreground);
+    border-radius: var(--radius);
+    font-size: 19px;
+    font-weight: 700;
+
+    &:active {
+      background-color: var(--color-secondary);
+    }
+
+    &:disabled {
+      opacity: 0.4;
     }
   }
 

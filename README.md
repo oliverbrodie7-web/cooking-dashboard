@@ -9,6 +9,7 @@ This project was built with [Lovable](https://lovable.dev).
 - **Home page:** every recipe, with search, filters for the type of dish and how long it takes, and a yellow label on recipes not cooked before.
 - **Recipe page:** ingredients and steps you can tick off, timers, the gluten check, a switch for the Not cooked before label, and a button to add a photo.
 - **Cooking screen:** one large step at a time, with the screen kept on.
+- **Shopping list:** untick what you already have, then email the list to Ollie or copy it. The Apps Script decides the address, so a list can go nowhere else.
 - **Meat guide:** temperatures and times for each cut.
 
 Ticks and timers are kept on the device you are using. There is no login and no database. The site can change only two things in the sheet: the Cooked before column and the Photo link column. It never changes anything else in the recipes. With no login, anyone who has the site's link can use that switch and add or change a photo.

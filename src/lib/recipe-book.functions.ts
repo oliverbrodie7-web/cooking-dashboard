@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { parseWorkbook } from "@/lib/recipe-sheet";
-import { readSheet, writeCookedBefore, writePhoto } from "@/lib/sheet-source.server";
+import { readSheet, sendEmail, writeCookedBefore, writePhoto } from "@/lib/sheet-source.server";
+import { listAsEmail } from "@/lib/shopping-list";
 
 /** Runs on the server only, so the sheet's address and any keys never reach the browser. */
 export const getRecipeBook = createServerFn({ method: "GET" }).handler(async () => {
@@ -30,3 +31,18 @@ export const savePhoto = createServerFn({ method: "POST" })
     }),
   )
   .handler(({ data }) => writePhoto(data.slug, data.jpeg));
+
+/**
+ * Emails Ollie the chosen ingredients of one recipe. The words come from the sheet and not from
+ * the browser, so nobody can use this to send him anything else. Says whether it was sent.
+ */
+export const emailShoppingList = createServerFn({ method: "POST" })
+  .validator(
+    z.object({ slug: z.string().min(1).max(200), chosen: z.array(z.string().max(500)).max(200) }),
+  )
+  .handler(async ({ data }) => {
+    const { tabs } = await readSheet();
+    const recipe = parseWorkbook(tabs).recipes.find((item) => item.slug === data.slug);
+    const email = recipe && listAsEmail(recipe, new Set(data.chosen));
+    return email ? sendEmail(email) : false;
+  });
