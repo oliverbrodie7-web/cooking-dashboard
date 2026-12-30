@@ -520,6 +520,30 @@
     gap: 24px;
   }
 
+  .recipe-nav-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+
+  /* On a phone the way back gets its own line, because recipe names can be long */
+  @media (max-width: 599px) {
+    .recipe-nav {
+      flex-wrap: wrap;
+      row-gap: 0;
+    }
+
+    .recipe-nav-left {
+      display: contents;
+    }
+
+    .back-to-recipe {
+      order: 1;
+      width: 100%;
+      text-align: left;
+    }
+  }
+
   .recipe-nav-right,
   .photo-button {
     display: flex;
@@ -764,6 +788,48 @@
       padding: 10px 0;
       font-size: 18px;
     }
+  }
+
+  /* A recipe often cooked with this one */
+  .partner {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-border);
+
+    b {
+      display: block;
+      line-height: 1.25;
+    }
+
+    .big-red {
+      font-size: 22px;
+    }
+
+    &:active {
+      opacity: 0.6;
+    }
+
+    @media (hover: hover) {
+      &:hover b {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+    }
+
+    /* The column scrolls, which would cut off an outline outside it */
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+
+  .partner-art {
+    width: 56px;
+    height: 56px;
+    overflow: hidden;
+    border-radius: var(--radius);
   }
 
   /* A round checkbox. Ingredients fill it with their own colour. */

@@ -1,7 +1,9 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 
 import { HomeLink } from "@/components/home-link";
+import { BackToRecipe } from "@/components/recipe/back-to-recipe";
+import { GoesWith } from "@/components/recipe/goes-with";
 import { IngredientList } from "@/components/recipe/ingredient-list";
 import { InfoSections } from "@/components/recipe/info-sections";
 import { PhotoButton } from "@/components/recipe/photo-button";
@@ -36,17 +38,28 @@ function RecipePage() {
   const { data } = useSuspenseQuery(recipeBookQuery);
   const recipe = data.recipes.find((item) => item.slug === slug);
   // The sheet can change while the page is open.
-  return recipe ? <RecipeView recipe={recipe} /> : <RecipeNotFound />;
+  // The key starts each recipe fresh, so a message about one never shows on the next.
+  return recipe ? (
+    <RecipeView key={slug} recipe={recipe} recipes={data.recipes} />
+  ) : (
+    <RecipeNotFound />
+  );
 }
 
-function RecipeView({ recipe }: { recipe: Recipe }) {
+function RecipeView({ recipe, recipes }: { recipe: Recipe; recipes: Recipe[] }) {
   const ticks = useTicks(recipe);
   const nextStep = ticks.keys.steps.findIndex((key) => !ticks.has(key));
 
   return (
     <main className="page recipe-page">
       <nav className="recipe-nav">
-        <HomeLink />
+        <div className="recipe-nav-left">
+          <HomeLink />
+          {/* Only the browser knows which page came before */}
+          <ClientOnly>
+            <BackToRecipe recipes={recipes} />
+          </ClientOnly>
+        </div>
         <div className="recipe-nav-right">
           {ticks.count > 0 && (
             <button type="button" className="text-link" onClick={ticks.clear}>
@@ -60,6 +73,7 @@ function RecipeView({ recipe }: { recipe: Recipe }) {
       <div className="recipe-columns">
         <div className="recipe-ingredients">
           <IngredientList groups={recipe.ingredients} ticks={ticks} />
+          <GoesWith recipe={recipe} recipes={recipes} />
         </div>
         <div>
           <StepList recipe={recipe} ticks={ticks} />

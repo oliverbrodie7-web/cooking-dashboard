@@ -118,3 +118,9 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 
 - Changed: a recipe photo is now a square beside the title on an iPad or laptop, and a 4 by 3 picture across the width of a phone. Before, it sat in a wide, short banner. Only `src/styles.css` changed. Recipes with no photo look the same as before.
 - Checked: all CHECKS pass (99 tests). Looked at three recipes at six screen sizes, using a test picture of circles, which stay round. Nothing scrolls sideways. Not tested with Ollie's own photos.
+
+## Goes well with (30/12/2026)
+
+- Added: a "Goes well with" section under the ingredients, read from the Goes with column in the Recipe List tab. Links work both ways, and a "Back to" link returns to the recipe the reader came from. A name that matches no recipe is skipped and noted in the server log.
+- Checked: the change matches the checksum supplied with it. 7 new tests, and all CHECKS pass (106 tests). Tried by touch at 1180 x 746, 1024 x 694 and 375 x 780 with a pretend sheet: links open, the way back works, a recipe with no match shows nothing, and nothing scrolls sideways.
+- Not tested yet: the real sheet's Goes with column.

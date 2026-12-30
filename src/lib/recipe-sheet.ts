@@ -36,6 +36,8 @@ export type Recipe = {
   minutes: number;
   mainIngredients: string;
   photoUrl: string;
+  /** Slugs of the recipes often cooked with this one. Links always work both ways. */
+  goesWith: string[];
   ingredients: IngredientGroup[];
   steps: Step[];
   info: InfoSection[];
@@ -209,6 +211,32 @@ function parseMeatGuide(rows: Rows): MeatGuide | null {
   };
 }
 
+/** "Roast Carrots; Lamb Cutlets" becomes ["Roast Carrots", "Lamb Cutlets"] */
+const namesIn = (value: string): string[] =>
+  value
+    .split(";")
+    .map((name) => name.trim())
+    .filter(Boolean);
+
+/** Links each recipe to the ones named in its "Goes with" column, and links those back to it. */
+function linkPartners(recipes: Recipe[], partners: Map<string, string[]>, problems: string[]) {
+  const bySlug = new Map(recipes.map((recipe) => [recipe.slug, recipe]));
+  const link = (from: Recipe, to: Recipe) => {
+    if (from !== to && !from.goesWith.includes(to.slug)) from.goesWith.push(to.slug);
+  };
+  const pairs = recipes.flatMap((recipe) =>
+    (partners.get(recipe.slug) ?? []).flatMap((name) => {
+      const partner = bySlug.get(slugify(name));
+      if (partner) return [{ recipe, partner }];
+      problems.push(`"${recipe.title}" goes with "${name}", but no recipe has that tab name.`);
+      return [];
+    }),
+  );
+  // A recipe's own choices come first, then the recipes that chose it.
+  for (const { recipe, partner } of pairs) link(recipe, partner);
+  for (const { recipe, partner } of pairs) link(partner, recipe);
+}
+
 export function parseWorkbook(tabs: Workbook): RecipeBook {
   const problems: string[] = [];
   const recipes: Recipe[] = [];
@@ -217,6 +245,7 @@ export function parseWorkbook(tabs: Workbook): RecipeBook {
   if (at < 0) problems.push(`The "${LIST_TAB}" tab has no "Recipe" heading row.`);
 
   const seen = new Set<string>();
+  const partners = new Map<string, string[]>();
   (at < 0 ? [] : list.slice(at + 1)).forEach((row) => {
     const name = cell(row, 0);
     if (!name) return;
@@ -237,6 +266,7 @@ export function parseWorkbook(tabs: Workbook): RecipeBook {
       return;
     }
     seen.add(slug);
+    partners.set(slug, namesIn(cell(row, col("goes with"))));
     const time = parsed.time || cell(row, col("time"));
     recipes.push({
       ...parsed,
@@ -249,9 +279,11 @@ export function parseWorkbook(tabs: Workbook): RecipeBook {
       minutes: Number.parseFloat(cell(row, col("minutes"))) || 0,
       mainIngredients: cell(row, col("main ingredients")),
       photoUrl: safePhoto(cell(row, col("photo link"))),
+      goesWith: [],
     });
   });
 
+  linkPartners(recipes, partners, problems);
   return { recipes, meatGuide: parseMeatGuide(tabs[MEAT_TAB] ?? []), problems };
 }
 
