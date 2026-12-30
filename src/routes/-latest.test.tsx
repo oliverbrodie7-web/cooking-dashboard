@@ -61,3 +61,26 @@ describe("swapping in the latest recipes", () => {
     expect(await screen.findByText("That recipe isn't in the book", {}, soon)).toBeInTheDocument();
   }, 10_000);
 });
+
+describe("keeping recipes on the device", () => {
+  it("shows the kept recipes instead of the saved copy, even with no answer", async () => {
+    fetchBook.mockResolvedValue(older);
+    const { unmount } = await renderApp("/", { book: newer });
+    expect(screen.getByRole("heading", { name: "New ribs" })).toBeInTheDocument();
+    unmount();
+    await renderApp("/", { from: "saved", upToDate: false });
+    expect(await screen.findByRole("heading", { name: "New ribs" })).toBeInTheDocument();
+    expect(screen.queryByText(/Showing the copy/)).not.toBeInTheDocument();
+  });
+
+  it("never keeps the saved copy", async () => {
+    await renderApp("/", { from: "saved" });
+    expect(localStorage.getItem("kept-recipes:1")).toBeNull();
+  });
+
+  it("ignores a damaged copy", async () => {
+    localStorage.setItem("kept-recipes:1", '{"book":');
+    await renderApp("/", { from: "saved" });
+    expect(screen.getByText(/Showing the copy/)).toBeInTheDocument();
+  });
+});

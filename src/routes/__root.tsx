@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { TimerBar } from "@/components/timers/timer-bar";
 import { TimerProvider } from "@/components/timers/timer-provider";
+import { useHomeScreenApp } from "@/hooks/use-home-screen-app";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -75,6 +76,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "Ollie" },
       // The name under the icon when the site is added to an iPad's home screen.
       { name: "apple-mobile-web-app-title", content: "Recipes" },
+      // Opens on its own from the home screen, without Safari's bars.
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      { name: "theme-color", content: "#ffffff" },
       { property: "og:title", content: "Recipe Book" },
       {
         property: "og:description",
@@ -92,6 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       {
         rel: "preconnect",
@@ -126,6 +133,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useHomeScreenApp();
   // The cooking screen shows the timers itself, above its large buttons.
   const cooking = useRouterState({
     select: (state) => state.matches.some((match) => match.routeId === "/recipes/$slug/cook"),

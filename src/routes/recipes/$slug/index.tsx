@@ -1,4 +1,3 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { ClientOnly, createFileRoute } from "@tanstack/react-router";
 
 import { HomeLink } from "@/components/home-link";
@@ -14,9 +13,9 @@ import { RecipeNotFound } from "@/components/recipe/recipe-not-found";
 import { ShoppingList } from "@/components/recipe/shopping-list";
 import { StepList } from "@/components/recipe/step-list";
 import { useBatch } from "@/hooks/use-batch";
+import { useRecipeBook } from "@/hooks/use-kept-recipes";
 import { useTicks } from "@/hooks/use-ticks";
 import { loadRecipe } from "@/lib/load-recipe";
-import { recipeBookQuery } from "@/lib/recipe-book.query";
 import type { Recipe } from "@/lib/recipe-sheet";
 
 export const Route = createFileRoute("/recipes/$slug/")({
@@ -39,7 +38,7 @@ export const Route = createFileRoute("/recipes/$slug/")({
 
 function RecipePage() {
   const { slug } = Route.useParams();
-  const { data } = useSuspenseQuery(recipeBookQuery);
+  const data = useRecipeBook();
   const recipe = data.recipes.find((item) => item.slug === slug);
   // The sheet can change while the page is open.
   // The key starts each recipe fresh, so a message about one never shows on the next.

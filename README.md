@@ -14,6 +14,8 @@ This project was built with [Lovable](https://lovable.dev).
 
 Ticks and timers are kept on the device you are using. There is no login and no database. The site can change only two things in the sheet: the Cooked before column and the Photo link column. It never changes anything else in the recipes. With no login, anyone who has the site's link can use that switch and add or change a photo.
 
+**iPad app:** add the site to the home screen from Safari and it opens full screen, at once, and without internet. `public/offline-app.js` does this and only runs in the home screen app, never in a browser tab. `src/hooks/use-kept-recipes.ts` keeps the last live recipes on the device.
+
 ## Where the recipes come from
 
 The recipes belong in Ollie's Google Sheet. To change one, change the sheet, not this site.

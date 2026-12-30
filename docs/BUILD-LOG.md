@@ -150,3 +150,12 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 
 - Changed: the site is now called "Recipe Book", on the home page, in the browser tab and in link previews. The saved copy of the sheet still has the old name in its first cell, because it must match the sheet. The site does not show that cell.
 - Checked: all CHECKS pass (133 tests), and the home page was looked at on an iPad and a phone size.
+
+## iPad home screen app (30/12/2026)
+
+- Added: the site can go on the iPad's home screen as an app called Recipes. It opens full screen, at once, and works without internet. Each device keeps the last live recipes it showed.
+- The supplied change was written before the site was renamed, so the name "Recipe Book" was put in it by hand. Nothing else in it was altered.
+- Checked: 3 new tests, and all CHECKS pass (136 tests). No private setting names appear in the files sent to the browser. The home page, a recipe, the cooking screen and the meat guide load with no errors.
+- Also tried the finished build in a browser set to act as a home screen app, with a pretend sheet. With the server stopped and no internet, the home page, a recipe, the cooking screen and the meat guide all opened, and a tick was remembered. A normal browser tab does not get the offline part.
+- Good to know: the app keeps the site's fonts from the second time it is opened. Without internet, photos may be missing, and saving, emailing and adding photos need internet.
+- Not tested yet: a real iPad, or the live site.

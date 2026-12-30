@@ -1,9 +1,9 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 import { HomeLink } from "@/components/home-link";
 import { MeatCutTable } from "@/components/meat/meat-cut-table";
+import { useRecipeBook } from "@/hooks/use-kept-recipes";
 import { meatCuts, meatNames } from "@/lib/meat-guide";
 import { recipeBookQuery } from "@/lib/recipe-book.query";
 import type { MeatGuide } from "@/lib/recipe-sheet";
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/meat")({
 });
 
 function MeatPage() {
-  const { data } = useSuspenseQuery(recipeBookQuery);
+  const data = useRecipeBook();
   const guide = data.meatGuide;
 
   return (

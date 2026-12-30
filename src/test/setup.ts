@@ -1,4 +1,8 @@
 import "@testing-library/jest-dom/vitest";
+import { afterEach } from "vitest";
+
+// The recipes one test keeps on the device must not turn up in the next.
+afterEach(() => localStorage.removeItem("kept-recipes:1"));
 
 Object.defineProperty(window, "scrollTo", {
   writable: true,

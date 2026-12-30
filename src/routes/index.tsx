@@ -1,4 +1,3 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { z } from "zod";
@@ -6,6 +5,7 @@ import { z } from "zod";
 import { FilterRow } from "@/components/filter-row";
 import { MeatLinks } from "@/components/meat/meat-links";
 import { RecipeGroups } from "@/components/recipe-groups";
+import { useRecipeBook } from "@/hooks/use-kept-recipes";
 import { meatNames } from "@/lib/meat-guide";
 import { recipeBookQuery } from "@/lib/recipe-book.query";
 import {
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { data } = useSuspenseQuery(recipeBookQuery);
+  const data = useRecipeBook();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   // The page address updates a moment after each letter, so the box keeps its own copy.
