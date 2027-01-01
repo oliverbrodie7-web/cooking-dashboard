@@ -260,6 +260,19 @@
     white-space: nowrap;
   }
 
+  /* Whose recipe it is. An outline, so it is never mistaken for the yellow label. */
+  .whose-label {
+    flex: none;
+    align-self: center;
+    padding: 1px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-muted-foreground);
+    font-size: 16px;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+
   /* An underlined link or button, still tall enough to tap */
   .text-link {
     display: inline-flex;
@@ -368,6 +381,19 @@
     justify-content: space-between;
     min-height: 48px;
     margin-bottom: 18px;
+  }
+
+  .home-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 44px;
+    max-width: 100%;
+  }
+
+  .contents-whose {
+    color: var(--color-muted-foreground);
+    font-size: 15px;
+    line-height: 1.2;
   }
 
   .new-key {

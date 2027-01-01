@@ -53,7 +53,7 @@ describe("shopping list", () => {
     const chosen = send.mock.calls[0]?.[0]?.data.chosen ?? [];
     expect(chosen).toHaveLength(keys.length - 1);
     expect(chosen.some((key) => key.includes("salt"))).toBe(false);
-    expect(Object.keys(localStorage)).toEqual(["kept-recipes:1"]);
+    expect(Object.keys(localStorage)).toEqual(["kept-recipes:2"]);
   });
 
   it("copies the list", async () => {

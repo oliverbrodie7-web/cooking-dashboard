@@ -28,6 +28,8 @@ If the live sheet cannot be read, the site shows the last good reading, or the s
 
 The Cooked before column in the Recipe List tab sets the label on each recipe. Not yet shows Not cooked before. Yes or blank shows nothing. The switch on a recipe page changes it.
 
+The Whose dish column in the Recipe List tab says whose recipe each one is. Blank means Ollie. The home page shows a filter by person once the sheet has more than one name. The site never changes this column.
+
 The Goes with column in the Recipe List tab links recipes that are cooked together. It holds the other recipe's Tab name, with a semicolon between names. One row is enough, because links work both ways.
 
 To add a recipe photo, use the Add photo button on its page. The photo is kept in Ollie's private Google Drive folder and shown through the script, so nothing needs to be shared by link. A link that starts with `https://` in the sheet's Photo link column works too. With no photo, or a broken link, the site draws layers in the colours of the ingredients.

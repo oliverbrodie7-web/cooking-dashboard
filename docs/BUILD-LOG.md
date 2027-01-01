@@ -173,3 +173,11 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Checked: the change matches the checksum supplied with it. 16 new tests, and all CHECKS pass (156 tests).
 - Also tried in a browser at iPad, phone and large screen sizes on Smoked brisket: moving the time, loading the page again, Reset, and the note shown when it is too late to start. Pan seared steak has no button, which is correct.
 - Not tested yet: a real iPad, or the live site.
+
+## Whose recipe (02/01/2027)
+
+- Added: each recipe shows whose it is, from the Whose dish column in the Recipe List tab. Blank means Ollie. The home page can show one person's recipes once the sheet has more than one name. The contents list only names people other than Ollie, to save space. Nothing is written to the sheet.
+- Checked: the change matches the checksum supplied with it. 6 new tests, and all CHECKS pass (162 tests). No private setting names appear in the files sent to the browser.
+- Also tried in a browser at four sizes with a pretend sheet that has two people in it: the filter, one person's types, the names on larger recipes and the name on a recipe page.
+- Good to know: the saved copy of the sheet has no Whose dish column, so it says Ollie for every recipe and shows no filter. That is correct.
+- Not tested yet: the real sheet's column, a real iPad, or the live site.

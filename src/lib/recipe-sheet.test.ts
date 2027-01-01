@@ -121,3 +121,43 @@ describe("recipe sheet", () => {
     expect(artLayers("Smoked pork ribs", colours)).toEqual(artLayers("Smoked pork ribs", colours));
   });
 });
+
+describe("whose recipe it is", () => {
+  const tabs = snapshot.tabs as Workbook;
+  const list = tabs["Recipe List"] ?? [];
+  const at = list.findIndex((row) => row[0] === "Recipe");
+
+  /** The saved sheet with a "Whose dish" column far to the right, as it is in the real one. */
+  function withNames(...names: string[]) {
+    const rows = list.map((row, index) => {
+      const wide = Array.from({ length: 15 }, (_, column) => row[column] ?? "");
+      if (index === at) wide[14] = " Whose Dish ";
+      if (index > at) wide[14] = names[index - at - 1] ?? "";
+      return wide;
+    });
+    return parseWorkbook({ ...tabs, "Recipe List": rows }).recipes.map((recipe) => recipe.whose);
+  }
+
+  it("is Ollie's when the sheet does not say", () => {
+    expect(new Set(parseWorkbook(tabs).recipes.map((recipe) => recipe.whose))).toEqual(
+      new Set(["Ollie"]),
+    );
+  });
+
+  it("finds the column by its heading, and tidies names", () => {
+    const [first, second, third, fourth, fifth] = withNames(
+      "Monique",
+      " monique ",
+      "",
+      "ollie",
+      "mary  ann",
+    );
+    expect([first, second, third, fourth, fifth]).toEqual([
+      "Monique",
+      "Monique",
+      "Ollie",
+      "Ollie",
+      "Mary Ann",
+    ]);
+  });
+});

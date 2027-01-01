@@ -7,7 +7,7 @@ import { recipeBookQuery, type LoadedBook } from "@/lib/recipe-book.query";
 const { queryKey } = recipeBookQuery;
 
 /** Goes up whenever the shape of a recipe changes, so an old copy is never misread. */
-const KEPT = "kept-recipes:1";
+const KEPT = "kept-recipes:2";
 
 type Kept = { book: LoadedBook; at: number };
 

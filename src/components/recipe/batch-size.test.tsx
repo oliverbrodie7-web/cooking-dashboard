@@ -108,7 +108,7 @@ describe("batch size on the page", () => {
     expect(size().getByRole("button", { name: "Make fewer" })).toBeDisabled();
     fireEvent.click(size().getByRole("button", { name: "Back to 2" }));
     expect(size().getByText("2 pizzas")).toBeInTheDocument();
-    expect(Object.keys(localStorage)).toEqual(["kept-recipes:1"]);
+    expect(Object.keys(localStorage)).toEqual(["kept-recipes:2"]);
   });
 
   it("emails the size on the screen", async () => {

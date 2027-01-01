@@ -117,6 +117,56 @@ describe("home page", () => {
     expect(titles()).toHaveLength(14);
   });
 
+  describe("whose recipe it is", () => {
+    const shared = {
+      ...book,
+      recipes: book.recipes.map((recipe) =>
+        ["sweet-and-sour-sauce", "spaghetti-carbonara"].includes(recipe.slug)
+          ? { ...recipe, whose: "Monique" }
+          : recipe,
+      ),
+    };
+
+    it("shows one person's recipes, together with a type and a search", async () => {
+      const { router } = await renderApp("/", { book: shared });
+      expect(titles()).toHaveLength(14);
+      press("Monique");
+      await waitFor(() => expect(router.state.location.href).toBe("/?who=Monique"));
+      expect(titles()).toEqual(["Spaghetti carbonara", "Sweet and sour sauce"]);
+      press("Sauce");
+      await waitFor(() => expect(titles()).toEqual(["Sweet and sour sauce"]));
+      press("Ollie");
+      await waitFor(() => expect(titles()).toEqual(["Sweet and sour glaze"]));
+      type("carbonara");
+      await waitFor(() => expect(titles()).toHaveLength(0));
+      press("Everyone");
+      await waitFor(() => expect(titles()).toEqual(["Spaghetti carbonara"]));
+      press("Show all recipes");
+      await waitFor(() => expect(router.state.location.href).toBe("/"));
+      expect(titles()).toHaveLength(14);
+    });
+
+    it("names only other people in the list, and everyone on the larger recipes", async () => {
+      const names = () => screen.getAllByRole("link").map((link) => link.textContent ?? "");
+      await renderApp("/", { book: shared });
+      expect(names().filter((name) => name.includes("Monique"))).toHaveLength(2);
+      expect(names().filter((name) => name.includes("Ollie"))).toHaveLength(0);
+      press("Sauce");
+      await waitFor(() => expect(names().filter((name) => name.includes("Ollie"))).toHaveLength(1));
+      expect(names().filter((name) => name.includes("Monique"))).toHaveLength(1);
+    });
+
+    it("says so at the top of the recipe", async () => {
+      await renderApp("/recipes/spaghetti-carbonara", { book: shared });
+      expect(screen.getByText("Monique")).toBeInTheDocument();
+    });
+
+    it("has no filter while every recipe is Ollie's", async () => {
+      await renderApp("/");
+      expect(screen.queryByRole("group", { name: "Whose recipe" })).not.toBeInTheDocument();
+    });
+  });
+
   it("marks what has not been cooked before", async () => {
     const recipes = book.recipes.map((recipe, index) => ({
       ...recipe,

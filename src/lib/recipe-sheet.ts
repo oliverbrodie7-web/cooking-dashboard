@@ -34,6 +34,8 @@ export type Recipe = {
   title: string;
   type: string;
   cookedBefore: CookedBefore;
+  /** Whose recipe it is, such as "Ollie". */
+  whose: string;
   serves: string;
   /** Null when the sheet has no "Makes" row, so the batch size cannot be changed. */
   makes: Makes | null;
@@ -73,6 +75,9 @@ export type RecipeBook = {
   problems: string[];
 };
 
+/** Whose a recipe is when the sheet does not say. */
+export const USUAL_OWNER = "Ollie";
+
 const LIST_TAB = "Recipe List";
 const MEAT_TAB = "Meat Guide";
 
@@ -81,6 +86,12 @@ const cell = (row: string[] | undefined, index: number): string =>
 
 /** "Not recorded" and similar are notes to the sheet's owner, so never show them. */
 const known = (value: string): string => (/^not recorded$/i.test(value) ? "" : value);
+
+/** Reads the "Whose dish" column. " monique" and "Monique" are the same person. */
+function parseWhose(value: string): string {
+  const name = value.replace(/\s+/g, " ").toLowerCase();
+  return name ? name.replace(/(^|[\s-])\S/g, (letter) => letter.toUpperCase()) : USUAL_OWNER;
+}
 
 /** Reads the "Cooked before" column: "Yes" or "Not yet". */
 function parseCookedBefore(value: string): CookedBefore {
@@ -283,6 +294,7 @@ export function parseWorkbook(tabs: Workbook): RecipeBook {
       title: parsed.title || name,
       type: cell(row, col("type")) || "Other",
       cookedBefore: parseCookedBefore(cell(row, col("cooked before"))),
+      whose: parseWhose(cell(row, col("whose dish"))),
       time,
       shortTime: cell(row, col("short time")) || time,
       minutes: Number.parseFloat(cell(row, col("minutes"))) || 0,

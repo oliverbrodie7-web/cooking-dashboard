@@ -25,6 +25,7 @@ export function RecipeHeader({ recipe, startAt }: RecipeHeaderProps) {
             recipe.serves && <p>{servesText(recipe.serves)}</p>
           )}
           {recipe.cookedOn && <p>{recipe.cookedOn}</p>}
+          <p className="whose-label">{recipe.whose}</p>
           <NotCookedSwitch recipe={recipe} />
         </div>
         <Link

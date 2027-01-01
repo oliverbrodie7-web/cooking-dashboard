@@ -11,8 +11,11 @@ import { useRecipeBook } from "@/hooks/use-kept-recipes";
 import { recipeBookQuery } from "@/lib/recipe-book.query";
 import {
   ALL_TYPES,
+  EVERYONE,
   filterRecipes,
   NO_FILTERS,
+  ownedBy,
+  recipeOwners,
   shortDate,
   TIME_FILTERS,
   type RecipeFilters,
@@ -28,6 +31,7 @@ const searchSchema = z.object({
     .enum(["any", "under-30", "30-to-60", "slow"])
     .default(NO_FILTERS.time)
     .catch(NO_FILTERS.time),
+  who: z.string().default(NO_FILTERS.who).catch(NO_FILTERS.who),
 });
 
 // The home route ships no og:image, so serve-time hosting can inject the
@@ -60,6 +64,7 @@ function Index() {
 
   const filters: RecipeFilters = { ...search, q };
   const recipes = filterRecipes(data.recipes, filters);
+  const owners = recipeOwners(data.recipes);
   const everything = filters.type === ALL_TYPES && !q.trim();
 
   // Replacing the address keeps one press of Back leaving the page, however much was typed.
@@ -74,7 +79,11 @@ function Index() {
     <>
       <header className="home-bar">
         <div className="page">
-          <TypePicker recipes={data.recipes} chosen={filters.type} onChoose={chooseType} />
+          <TypePicker
+            recipes={ownedBy(data.recipes, filters.who)}
+            chosen={filters.type}
+            onChoose={chooseType}
+          />
           <input
             type="search"
             className="search-box"
@@ -90,18 +99,28 @@ function Index() {
       </header>
       <main className="page home-list">
         <div className="home-under">
-          <FilterRow
-            label="Cooking time"
-            options={TIME_FILTERS}
-            chosen={filters.time}
-            onChoose={(time) => change({ time })}
-          />
+          <div className="home-filters">
+            <FilterRow
+              label="Cooking time"
+              options={TIME_FILTERS}
+              chosen={filters.time}
+              onChoose={(time) => change({ time })}
+            />
+            {owners.length > 1 && (
+              <FilterRow
+                label="Whose recipe"
+                options={[EVERYONE, ...owners].map((name) => ({ value: name, label: name }))}
+                chosen={filters.who}
+                onChoose={(who) => change({ who })}
+              />
+            )}
+          </div>
           {everything ? (
             <p className="new-key" aria-hidden="true">
               <span className="new-dot" /> Not cooked before
             </p>
           ) : (
-            <button type="button" className="text-link" onClick={() => chooseType(ALL_TYPES)}>
+            <button type="button" className="text-link" onClick={() => change(NO_FILTERS, true)}>
               Show all recipes
             </button>
           )}

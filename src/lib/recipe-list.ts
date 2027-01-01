@@ -1,10 +1,23 @@
-import { matchesSearch, matchesTime, type Recipe, type TimeFilter } from "@/lib/recipe-sheet";
+import {
+  matchesSearch,
+  matchesTime,
+  USUAL_OWNER,
+  type Recipe,
+  type TimeFilter,
+} from "@/lib/recipe-sheet";
 
 export const ALL_TYPES = "All";
 
-export type RecipeFilters = { q: string; type: string; time: TimeFilter };
+export const EVERYONE = "Everyone";
 
-export const NO_FILTERS: RecipeFilters = { q: "", type: ALL_TYPES, time: "any" };
+export type RecipeFilters = { q: string; type: string; time: TimeFilter; who: string };
+
+export const NO_FILTERS: RecipeFilters = {
+  q: "",
+  type: ALL_TYPES,
+  time: "any",
+  who: EVERYONE,
+};
 
 export const TIME_FILTERS: { value: TimeFilter; label: string }[] = [
   { value: "any", label: "Any time" },
@@ -13,13 +26,23 @@ export const TIME_FILTERS: { value: TimeFilter; label: string }[] = [
   { value: "slow", label: "Slow" },
 ];
 
+/** Everyone with a recipe. Ollie is first, then the order they appear in the sheet. */
+export function recipeOwners(recipes: Recipe[]): string[] {
+  const owners = new Set(recipes.map((recipe) => recipe.whose));
+  const usual = owners.delete(USUAL_OWNER) ? [USUAL_OWNER] : [];
+  return [...usual, ...owners];
+}
+
+export const ownedBy = (recipes: Recipe[], who: string): Recipe[] =>
+  who === EVERYONE ? recipes : recipes.filter((recipe) => recipe.whose === who);
+
 /** Every type in the order it first appears in the sheet. */
 export function recipeTypes(recipes: Recipe[]): string[] {
   return [...new Set(recipes.map((recipe) => recipe.type))];
 }
 
-export function filterRecipes(recipes: Recipe[], { q, type, time }: RecipeFilters): Recipe[] {
-  return recipes.filter(
+export function filterRecipes(recipes: Recipe[], { q, type, time, who }: RecipeFilters): Recipe[] {
+  return ownedBy(recipes, who).filter(
     (recipe) =>
       (type === ALL_TYPES || recipe.type === type) &&
       matchesTime(recipe, time) &&

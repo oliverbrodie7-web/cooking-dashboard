@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import { RecipeArt } from "@/components/recipe-art";
 import { useColumns } from "@/hooks/use-columns";
 import { groupRecipes, spreadGroups, type RecipeGroup } from "@/lib/recipe-list";
-import type { Recipe } from "@/lib/recipe-sheet";
+import { USUAL_OWNER, type Recipe } from "@/lib/recipe-sheet";
 
 type RecipeContentsProps = { recipes: Recipe[]; onChooseType: (type: string) => void };
 
@@ -45,7 +45,11 @@ function ContentsGroup({ type, recipes, onChoose }: RecipeGroup & { onChoose: ()
           <span className="contents-art">
             <RecipeArt recipe={recipe} />
           </span>
-          <h3>{recipe.title}</h3>
+          <div>
+            <h3>{recipe.title}</h3>
+            {/* Nearly all are Ollie's, so only other names are worth the space here */}
+            {recipe.whose !== USUAL_OWNER && <p className="contents-whose">{recipe.whose}</p>}
+          </div>
           {recipe.cookedBefore === "no" ? (
             <span className="new-dot">
               <span className="sr-only">Not cooked before</span>

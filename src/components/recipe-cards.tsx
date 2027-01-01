@@ -25,6 +25,7 @@ export function RecipeCards({ recipes }: { recipes: Recipe[] }) {
             <div className="recipe-card-time">
               <p className="big-red">{recipe.shortTime}</p>
               {recipe.cookedBefore === "no" && <p className="new-label">Not cooked before</p>}
+              <p className="whose-label">{recipe.whose}</p>
             </div>
             <p className="recipe-card-main">{recipe.mainIngredients}</p>
           </Link>
