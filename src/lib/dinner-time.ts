@@ -3,7 +3,7 @@ import type { InfoSection } from "@/lib/recipe-sheet";
 /** Minutes in a day. Times of day are minutes after midnight, such as 1110 for 6:30 pm. */
 export const DAY = 1440;
 
-const HEADING = /^(For )an?( )(\d{1,2}(?::\d{2})?\s*[ap]m)( (?:breakfast|lunch|dinner))$/i;
+const HEADING = /^For an? (\d{1,2}(?::\d{2})?\s*[ap]m) (?:breakfast|lunch|dinner)$/i;
 const TIME = "(\\d{1,2})(?::(\\d{2}))?";
 /** "3:15 pm", or "4:30 to 5:30 pm", where the first am or pm may be missing. */
 const TIMES = new RegExp(`\\b(?:${TIME}\\s*([ap]m)?\\s+to\\s+)?${TIME}\\s*([ap]m)\\b`, "gi");
@@ -86,9 +86,8 @@ function rowDays(rows: InfoSection["rows"]): number[] {
 /** Reads a section such as "For a 6:30 pm dinner". Null for every other section. */
 export function readTimeline(section: InfoSection) {
   const match = HEADING.exec(section.heading.trim());
-  const usual = match && findTimes(match[3] ?? "")[0]?.end;
+  const usual = match && findTimes(match[1] ?? "")[0]?.end;
   if (!match || usual === undefined || usual === null) return null;
-  const [, before, , , after] = match;
   const days = rowDays(section.rows);
   const first = section.rows.flatMap((row, index) => {
     const time = findTimes(row.label)[0];
@@ -99,26 +98,33 @@ export function readTimeline(section: InfoSection) {
     usual,
     /** Minutes from the first step to the dinner. 0 when no row has a time. */
     lead: first === undefined ? 0 : Math.max(0, usual - first),
-    /** The same section with every time moved to suit a new dinner time. */
-    movedTo(dinner: number): InfoSection {
-      if (dinner === usual) return section;
+    /** The same rows with every time moved to suit a new dinner time. */
+    movedTo(dinner: number): InfoSection["rows"] {
+      if (dinner === usual) return section.rows;
       const shift = dinner - usual;
       const move = (text: string, day: number) =>
         findTimes(text).length ? moveTimes(text.replace(DAY_BEFORE, ""), day, shift) : text;
-      const an = /^(8|11):/.test(clock(dinner)) ? "an" : "a";
-      return {
-        heading: `${before}${an} ${timeText(dinner)}${after}`,
-        rows: section.rows.map((row, index) => {
-          const day = days[index] ?? 0;
-          return {
-            label: move(row.label, day),
-            text: move(row.text, day),
-            value: move(row.value, day),
-          };
-        }),
-      };
+      return section.rows.map((row, index) => {
+        const day = days[index] ?? 0;
+        return {
+          label: move(row.label, day),
+          text: move(row.text, day),
+          value: move(row.value, day),
+        };
+      });
     },
   };
+}
+
+export type Timeline = NonNullable<ReturnType<typeof readTimeline>>;
+
+/** A recipe's first timeline goes in the Eat at panel. Every other section stays on the page. */
+export function splitTimeline(sections: InfoSection[]) {
+  for (const section of sections) {
+    const timeline = readTimeline(section);
+    if (timeline) return { timeline, others: sections.filter((other) => other !== section) };
+  }
+  return { timeline: null, others: sections };
 }
 
 /** Today's date on this device, such as "2027-01-02", or a day after it. */

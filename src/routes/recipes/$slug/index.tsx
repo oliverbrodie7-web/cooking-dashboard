@@ -15,6 +15,7 @@ import { StepList } from "@/components/recipe/step-list";
 import { useBatch } from "@/hooks/use-batch";
 import { useRecipeBook } from "@/hooks/use-kept-recipes";
 import { useTicks } from "@/hooks/use-ticks";
+import { splitTimeline } from "@/lib/dinner-time";
 import { loadRecipe } from "@/lib/load-recipe";
 import type { Recipe } from "@/lib/recipe-sheet";
 
@@ -53,6 +54,7 @@ function RecipeView({ recipe, recipes }: { recipe: Recipe; recipes: Recipe[] }) 
   // Ticks and timers go by the sheet's own words, so a new batch size keeps them.
   const ticks = useTicks(recipe);
   const { sized, usual, set } = useBatch(recipe);
+  const { timeline, others } = splitTimeline(recipe.info);
   const nextStep = ticks.keys.steps.findIndex((key) => !ticks.has(key));
 
   return (
@@ -74,7 +76,7 @@ function RecipeView({ recipe, recipes }: { recipe: Recipe; recipes: Recipe[] }) 
           <PhotoButton recipe={recipe} />
         </div>
       </nav>
-      <RecipeHeader recipe={sized} startAt={Math.max(0, nextStep) + 1} />
+      <RecipeHeader recipe={sized} timeline={timeline} startAt={Math.max(0, nextStep) + 1} />
       <div className="recipe-columns">
         <div className="recipe-ingredients">
           <ShoppingList recipe={sized} />
@@ -85,7 +87,7 @@ function RecipeView({ recipe, recipes }: { recipe: Recipe; recipes: Recipe[] }) 
         </div>
         <div>
           <StepList recipe={sized} ticks={ticks} />
-          <InfoSections slug={recipe.slug} sections={recipe.info} />
+          <InfoSections sections={others} />
         </div>
       </div>
     </main>

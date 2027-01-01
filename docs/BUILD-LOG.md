@@ -181,3 +181,10 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Also tried in a browser at four sizes with a pretend sheet that has two people in it: the filter, one person's types, the names on larger recipes and the name on a recipe page.
 - Good to know: the saved copy of the sheet has no Whose dish column, so it says Ollie for every recipe and shows no filter. That is correct.
 - Not tested yet: the real sheet's column, a real iPad, or the live site.
+
+## Eat at beside Start cooking (02/01/2027)
+
+- Changed: the Eat at button is now at the top of the recipe page, to the right of Start cooking. It opens a panel that folds away, with the dinner time, buttons to change it, and the plan, which moves as the time changes. The separate "For a 6:30 pm dinner" section is gone from lower on the page, so the plan is in one place.
+- Checked: the change matches the checksum supplied with it. All CHECKS pass (163 tests). No private setting names appear in the files sent to the browser.
+- Also tried in a browser at five sizes, from a small phone to a large screen, on Smoked brisket: both buttons sit on one line, every time in the plan moves, going back to 6:30 pm works, the panel closes, and nothing runs off the side. Pan seared steak has no Eat at button, which is correct.
+- Not tested yet: a real iPad, or the live site.

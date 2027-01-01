@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { splitTimeline } from "@/lib/dinner-time";
 import { servesText } from "@/lib/recipe-text";
 import { book, findRecipe } from "@/test/book";
 import { renderApp } from "@/test/render-app";
@@ -33,9 +34,11 @@ describe("recipe page", () => {
 
       // Every section in sheet order, Gluten check included, with nothing left out.
       const headings = screen.getAllByRole("heading", { level: 2 }).map((item) => item.textContent);
-      expect(headings.slice(-recipe.info.length)).toEqual(recipe.info.map((info) => info.heading));
+      // A dinner plan is in the Eat at menu instead, which has its own tests.
+      const { others } = splitTimeline(recipe.info);
+      expect(headings.slice(-others.length)).toEqual(others.map((info) => info.heading));
       expect(headings).toContain("Gluten check");
-      for (const info of recipe.info) {
+      for (const info of others) {
         expect(section(info.heading).querySelector("dl")?.textContent).toBe(
           info.rows.map((row) => row.label + row.text + row.value).join(""),
         );

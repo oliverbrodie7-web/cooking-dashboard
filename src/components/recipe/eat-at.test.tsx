@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { readTimeline } from "@/lib/dinner-time";
+import { readTimeline, splitTimeline } from "@/lib/dinner-time";
 import type { InfoSection } from "@/lib/recipe-sheet";
 import { book } from "@/test/book";
 import { renderApp } from "@/test/render-app";
@@ -32,8 +32,7 @@ const LAMB = section(
 );
 const time = (hour: number, minute = 0) => hour * 60 + minute;
 const moved = (from: InfoSection, dinner: number) => readTimeline(from)?.movedTo(dinner);
-const labels = (from: InfoSection, dinner: number) =>
-  moved(from, dinner)?.rows.map((row) => row.label);
+const labels = (from: InfoSection, dinner: number) => moved(from, dinner)?.map((row) => row.label);
 
 describe("moving a timeline", () => {
   it("moves the lamb ribs to 7:30 pm", () => {
@@ -44,7 +43,6 @@ describe("moving a timeline", () => {
       "6:45 pm",
       "7:15 pm",
     ]);
-    expect(moved(LAMB, time(19, 30))?.heading).toBe("For a 7:30 pm dinner");
   });
 
   it("moves the beef short ribs to 7:00 pm, with a range and words", () => {
@@ -68,7 +66,6 @@ describe("moving a timeline", () => {
 
   it("crosses midnight", () => {
     expect(labels(BRISKET, time(11))?.[0]).toBe("11:30 pm the day before");
-    expect(moved(BRISKET, time(11))?.heading).toBe("For an 11:00 am dinner");
     expect(labels(BRISKET, time(3))?.[2]).toBe("10:30 pm the day before to 12:30 am");
   });
 
@@ -85,15 +82,15 @@ describe("moving a timeline", () => {
       ["When it is dark", "Serve"],
       ["25:00 pm", "Nonsense"],
     );
-    expect(moved(odd, time(19))?.rows).toEqual([
+    expect(moved(odd, time(19))).toEqual([
       { label: "3:45 pm", text: "Cook 90 min at 120°C, 2 to 3 hours, until 5:45 pm", value: "" },
       { label: "When it is dark", text: "Serve", value: "" },
       { label: "25:00 pm", text: "Nonsense", value: "" },
     ]);
   });
 
-  it("gives back the sheet's own section at the usual time", () => {
-    expect(moved(BEEF, time(18, 30))).toBe(BEEF);
+  it("gives back the sheet's own rows at the usual time", () => {
+    expect(moved(BEEF, time(18, 30))).toBe(BEEF.rows);
   });
 
   it("ignores every other section", () => {
@@ -103,28 +100,28 @@ describe("moving a timeline", () => {
   });
 });
 
-describe("the Eat at button", () => {
+describe("the Eat at menu", () => {
   const address = "/recipes/smoked-brisket";
   const withLamb = {
     ...book,
     recipes: book.recipes.map((recipe) =>
-      recipe.slug === "smoked-brisket" ? { ...recipe, info: [LAMB] } : recipe,
+      recipe.slug === "smoked-brisket" ? { ...recipe, info: [LAMB, ...recipe.info] } : recipe,
     ),
   };
-  const open = () => renderApp(address, { book: withLamb });
   const press = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+  const open = async () => {
+    const page = await renderApp(address, { book: withLamb });
+    fireEvent.click(menu());
+    return page;
+  };
+  const menu = () => {
+    const [button] = screen.getAllByRole("button", { name: /^Eat at/ });
+    return button as HTMLElement;
+  };
   const at = (hour: number, minute = 0, day = 2) =>
     vi.setSystemTime(new Date(2027, 0, day, hour, minute));
-  const heading = () => screen.getByRole("heading", { name: /^For an? .* dinner$/ }).textContent;
   const late = () => screen.queryByText(/You would have needed to start/);
-
-  /** Opens the picker and presses its buttons, then the red one. */
-  function choose(...names: string[]) {
-    press(/^Eat at/);
-    const picker = within(screen.getByRole("dialog"));
-    for (const name of names) fireEvent.click(picker.getByRole("button", { name }));
-    fireEvent.click(picker.getByRole("button", { name: /^Eat at/ }));
-  }
+  const plan = () => within(screen.getByRole("region", { name: "When do you want to eat?" }));
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -135,77 +132,91 @@ describe("the Eat at button", () => {
     localStorage.clear();
   });
 
-  it("moves the section, remembers it, and resets", async () => {
+  it("opens and folds away beside Start cooking", async () => {
+    await renderApp(address, { book: withLamb });
+    expect(screen.getByRole("link", { name: "Start cooking" }).nextElementSibling).toBe(menu());
+    expect(menu()).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByText("2:30 pm")).not.toBeInTheDocument();
+    fireEvent.click(menu());
+    expect(menu()).toHaveAttribute("aria-expanded", "true");
+    expect(plan().getByText("2:30 pm")).toBeInTheDocument();
+    press("Close");
+    expect(screen.queryByText("2:30 pm")).not.toBeInTheDocument();
+    fireEvent.click(menu());
+    fireEvent.click(menu());
+    expect(menu()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("moves the plan, remembers it, and goes back", async () => {
     const { unmount } = await open();
-    expect(heading()).toBe("For a 6:30 pm dinner");
-    expect(screen.queryByRole("button", { name: "Reset" })).not.toBeInTheDocument();
-    choose("Later by hour", "Later by 5 minutes");
-    expect(heading()).toBe("For a 7:35 pm dinner");
-    expect(screen.getByText("3:35 pm")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Back to 6:30 pm" })).not.toBeInTheDocument();
+    press("Later by 1 hour");
+    press("Later by 5 minutes");
+    expect(menu()).toHaveTextContent("Eat at 7:35 pm");
+    expect(plan().getByText("3:35 pm")).toBeInTheDocument();
     expect(late()).not.toBeInTheDocument();
     unmount();
 
-    const again = await open();
-    expect(heading()).toBe("For a 7:35 pm dinner");
-    press("Reset");
-    expect(heading()).toBe("For a 6:30 pm dinner");
-    expect(screen.getByText("2:30 pm")).toBeInTheDocument();
+    await open();
+    expect(menu()).toHaveTextContent("Eat at 7:35 pm");
+    press("Back to 6:30 pm");
+    expect(menu()).toHaveTextContent("Eat at 6:30 pm");
+    expect(plan().getByText("2:30 pm")).toBeInTheDocument();
     expect(localStorage.getItem("recipe-dinner:smoked-brisket")).toBeNull();
-    again.unmount();
   });
 
   it("goes back to the usual time the next day", async () => {
     const { unmount } = await open();
-    choose("Later by hour");
+    press("Later by 1 hour");
     unmount();
     at(0, 5, 3);
     await open();
-    expect(heading()).toBe("For a 6:30 pm dinner");
+    expect(menu()).toHaveTextContent("Eat at 6:30 pm");
   });
 
   it("says when it is too late, and offers the earliest time", async () => {
     at(15, 38);
     await open();
-    choose("Later by 5 minutes", "Earlier by 5 minutes");
+    press("Later by 5 minutes");
+    press("Earlier by 5 minutes");
     expect(late()).toHaveTextContent(
       "You would have needed to start at 2:30 pm. Earliest you can eat is 7:40 pm.",
     );
     press("Eat at 7:40 pm");
-    expect(heading()).toBe("For a 7:40 pm dinner");
-    expect(screen.getByText("3:40 pm")).toBeInTheDocument();
+    expect(menu()).toHaveTextContent("Eat at 7:40 pm");
+    expect(plan().getByText("3:40 pm")).toBeInTheDocument();
     expect(late()).not.toBeInTheDocument();
   });
 
-  it("offers a time after midnight as tomorrow, and keeps it past midnight", async () => {
+  it("offers a time after midnight as tomorrow", async () => {
     at(20, 30);
     await open();
-    choose("Later by hour", "Later by hour", "Later by hour");
+    for (let hour = 0; hour < 3; hour += 1) press("Later by 1 hour");
     expect(late()).toHaveTextContent("Earliest you can eat is 12:30 am tomorrow.");
     press("Eat at 12:30 am");
-    expect(screen.getByRole("button", { name: "Eat at 12:30 am tomorrow" })).toBeInTheDocument();
-    expect(screen.getByText("8:30 pm the day before")).toBeInTheDocument();
+    expect(menu()).toHaveTextContent("Eat at 12:30 am tomorrow");
+    expect(plan().getByText("8:30 pm the day before")).toBeInTheDocument();
   });
 
-  it("takes a time that has gone as tomorrow", async () => {
+  it("takes a time that has gone as tomorrow, and keeps it past midnight", async () => {
     at(20);
     const { unmount } = await open();
-    choose("am", "pm");
+    press("Later by 5 minutes");
     expect(late()).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Eat at 6:30 pm tomorrow" })).toBeInTheDocument();
+    expect(menu()).toHaveTextContent("Eat at 6:35 pm tomorrow");
     unmount();
     at(8, 0, 3);
     await open();
-    expect(screen.getByRole("button", { name: "Eat at 6:30 pm" })).toBeInTheDocument();
+    expect(menu()).toHaveTextContent(/^Eat at 6:35 pm$/);
   });
 
   it("never shows the note to someone who is already cooking", async () => {
-    at(9);
     const { unmount } = await open();
-    choose("Later by hour");
+    press("Later by 1 hour");
     unmount();
     at(17);
     await open();
-    expect(heading()).toBe("For a 7:30 pm dinner");
+    expect(menu()).toHaveTextContent("Eat at 7:30 pm");
     expect(late()).not.toBeInTheDocument();
   });
 
@@ -213,12 +224,14 @@ describe("the Eat at button", () => {
     await open();
     const [tick] = screen.getAllByRole("checkbox", { checked: false }).slice(-1);
     fireEvent.click(tick as HTMLElement);
-    choose("Later by hour");
+    press("Later by 1 hour");
     expect(tick).toBeChecked();
   });
 
   it("is not on a recipe without a timeline", async () => {
     await renderApp("/recipes/pan-seared-steak");
     expect(screen.queryByRole("button", { name: /^Eat at/ })).not.toBeInTheDocument();
+    const { info } = book.recipes.find((recipe) => recipe.slug === "pan-seared-steak")!;
+    expect(splitTimeline(info)).toEqual({ timeline: null, others: info });
   });
 });
