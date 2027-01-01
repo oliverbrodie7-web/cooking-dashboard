@@ -37,6 +37,32 @@ export function groupRecipes(recipes: Recipe[]): { type: string; recipes: Recipe
   });
 }
 
+export type RecipeGroup = ReturnType<typeof groupRecipes>[number];
+
+/** Roughly how tall a group is on the page: its heading, then one or two lines for each name. */
+function groupHeight({ recipes }: RecipeGroup) {
+  return recipes.reduce((height, { title }) => height + (title.length > 23 ? 50 : 44), 74);
+}
+
+/** Spreads whole types over the columns, so they end up about the same height. */
+export function spreadGroups(groups: RecipeGroup[], count: number): RecipeGroup[][] {
+  if (count < 2) return [groups];
+  const columns = Array.from({ length: count }, () => ({ height: 0, groups: [] as RecipeGroup[] }));
+  for (const group of [...groups].sort((a, b) => groupHeight(b) - groupHeight(a))) {
+    const shortest = columns.reduce((best, column) =>
+      column.height < best.height ? column : best,
+    );
+    shortest.groups.push(group);
+    shortest.height += groupHeight(group);
+  }
+  // Sheet order, both down each column and across the page
+  const place = (group: RecipeGroup) => groups.indexOf(group);
+  return columns
+    .map((column) => column.groups.sort((a, b) => place(a) - place(b)))
+    .filter((column) => column.length > 0)
+    .sort(([a], [b]) => (a && b ? place(a) - place(b) : 0));
+}
+
 /** "2026-12-29" becomes "29/12/2026". */
 export function shortDate(isoDate: string): string {
   return isoDate.split("-").reverse().join("/");

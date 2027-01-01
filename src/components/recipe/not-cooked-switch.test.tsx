@@ -39,10 +39,10 @@ describe("not cooked before", () => {
     expect(new Set(recipes.map((recipe) => recipe.cookedBefore))).toEqual(new Set([expected]));
   });
 
-  it("labels only the recipes that have not been cooked on the home page", async () => {
+  it("labels only the recipes that have not been cooked in the list for one type", async () => {
     const mixed = bookWith("yes");
     mixed.recipes[0] = { ...mixed.recipes[0]!, cookedBefore: "no" };
-    await renderApp("/", { book: mixed });
+    await renderApp("/?type=Slow%20cook", { book: mixed });
     expect(screen.getAllByText("Not cooked before")).toHaveLength(1);
   });
 

@@ -159,3 +159,10 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Also tried the finished build in a browser set to act as a home screen app, with a pretend sheet. With the server stopped and no internet, the home page, a recipe, the cooking screen and the meat guide all opened, and a tick was remembered. A normal browser tab does not get the offline part.
 - Good to know: the app keeps the site's fonts from the second time it is opened. Without internet, photos may be missing, and saving, emailing and adding photos need internet.
 - Not tested yet: a real iPad, or the live site.
+
+## New home page (01/01/2027)
+
+- Changed: the home page is now a contents list, with every recipe on one line under its type. Tapping the large title opens a full screen of types, and tapping a heading opens that one type with larger pictures. Search looks through every type. The five meat boxes are now one "Meat temps" link, which slides the guide down over the page. The name "Recipe Book" still shows in the browser tab and in link previews, but the top of the page now says "All recipes" or the type chosen.
+- Checked: the change matches the checksum supplied with it. All CHECKS pass (140 tests). No private setting names appear in the files sent to the browser.
+- Also tried in a browser at four sizes, from a phone to a large screen: choosing a type from the title and from a heading, "Show all recipes", searching for honey, opening and closing the meat guide, and opening a recipe. Nothing ran off the side and there were no errors.
+- Not tested yet: a real iPad, or the live site.

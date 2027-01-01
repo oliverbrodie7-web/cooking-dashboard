@@ -1,7 +1,14 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { filterRecipes, groupRecipes, NO_FILTERS, recipeTypes, shortDate } from "@/lib/recipe-list";
+import {
+  filterRecipes,
+  groupRecipes,
+  NO_FILTERS,
+  recipeTypes,
+  shortDate,
+  spreadGroups,
+} from "@/lib/recipe-list";
 import { book } from "@/test/book";
 import { renderApp } from "@/test/render-app";
 
@@ -46,6 +53,22 @@ describe("recipe list", () => {
     expect(dinner(unknown)).toEqual([25, 25, 30, 40, 45, 0]);
   });
 
+  it("spreads whole types over the columns, once each and in sheet order", () => {
+    const groups = groupRecipes(book.recipes);
+    const types = groups.map((group) => group.type);
+    for (const count of [1, 2, 3]) {
+      const columns = spreadGroups(groups, count).map((column) => column.map(({ type }) => type));
+      expect(columns).toHaveLength(count);
+      expect(columns.flat().sort()).toEqual([...types].sort());
+      expect(columns[0]?.[0]).toBe(types[0]);
+      for (const column of columns) {
+        expect(column).toEqual(types.filter((name) => column.includes(name)));
+      }
+    }
+    expect(spreadGroups(groups.slice(0, 1), 3)).toHaveLength(1);
+    expect(spreadGroups([], 3)).toEqual([]);
+  });
+
   it("writes dates the Australian way", () => {
     expect(shortDate("2026-12-29")).toBe("29/12/2026");
   });
@@ -61,18 +84,51 @@ describe("home page", () => {
     );
   });
 
-  it("keeps filters in the address and leaves defaults out", async () => {
+  it("opens one type from its heading, and goes back to everything", async () => {
     const { router } = await renderApp("/");
-    type("honey");
-    expect(titles()).toHaveLength(3);
-    press("Sauce");
-    await waitFor(() => expect(titles()).toEqual(["Sweet and sour glaze"]));
-    expect(screen.getByRole("button", { name: "Sauce" })).toHaveAttribute("aria-pressed", "true");
-    await waitFor(() => expect(router.state.location.href).toBe("/?q=honey&type=Sauce"));
-    type("");
-    press("All");
+    press("Side");
+    await waitFor(() => expect(router.state.location.href).toBe("/?type=Side"));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Side");
+    expect(titles()).toHaveLength(book.recipes.filter((recipe) => recipe.type === "Side").length);
+    press("Show all recipes");
     await waitFor(() => expect(router.state.location.href).toBe("/"));
+    expect(titles()).toHaveLength(14);
     expect(router.history.length).toBe(1);
+  });
+
+  it("opens one type from the title", async () => {
+    await renderApp("/");
+    press("All recipes");
+    const picker = within(screen.getByRole("dialog", { name: "What are you after?" }));
+    expect(picker.getByRole("button", { name: /^All/ })).toHaveAttribute("aria-current", "true");
+    fireEvent.click(picker.getByRole("button", { name: "Sauce 2 recipes" }));
+    await waitFor(() => expect(titles()).toHaveLength(2));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sauce" })).toBeInTheDocument();
+  });
+
+  it("searches every type, even from inside one", async () => {
+    const { router } = await renderApp("/?type=Sauce");
+    type("honey");
+    await waitFor(() => expect(router.state.location.href).toBe("/?q=honey"));
+    expect(titles()).toHaveLength(3);
+    type("");
+    await waitFor(() => expect(router.state.location.href).toBe("/"));
+    expect(titles()).toHaveLength(14);
+  });
+
+  it("marks what has not been cooked before", async () => {
+    const recipes = book.recipes.map((recipe, index) => ({
+      ...recipe,
+      cookedBefore: index === 0 ? ("no" as const) : ("yes" as const),
+    }));
+    await renderApp("/", { book: { ...book, recipes } });
+    const marked = screen
+      .getAllByRole("link")
+      .filter((link) => link.textContent?.includes("Not cooked before"));
+    expect(marked.map((link) => link.getAttribute("href"))).toEqual([
+      `/recipes/${recipes[0]?.slug}`,
+    ]);
   });
 
   it("opens with the filters in the address, and ignores ones that make no sense", async () => {

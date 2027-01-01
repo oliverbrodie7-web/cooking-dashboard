@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { isBelow63, meatNames, takeOffText } from "@/lib/meat-guide";
+import { isBelow63, meatCuts, meatNames, takeOffText } from "@/lib/meat-guide";
 import type { MeatRow } from "@/lib/recipe-sheet";
 import { book } from "@/test/book";
 import { renderApp } from "@/test/render-app";
@@ -60,12 +60,28 @@ describe("meat guide", () => {
     expect(isBelow63(row({ meat: "Chicken", afterResting: "60°C" }))).toBe(false);
   });
 
-  it("is one tap from the home page", async () => {
-    await renderApp("/");
-    const links = within(screen.getByRole("navigation", { name: "Meat guide" }));
-    expect(links.getAllByRole("link").map((link) => link.textContent)).toEqual(meats);
-    fireEvent.click(links.getByRole("link", { name: "Beef" }));
-    expect(await screen.findAllByText("53°C")).toHaveLength(2);
+  it("opens over the home page, with every cut and the safety note", async () => {
+    const { router } = await renderApp("/");
+    fireEvent.click(screen.getByRole("button", { name: "Meat temps" }));
+    const panel = within(screen.getByRole("dialog", { name: "Meat temps" }));
+    const names = (label: string) =>
+      within(panel.getByRole("group", { name: label })).getAllByRole("button");
+    expect(names("Meat").map((button) => button.textContent)).toEqual(meats);
+    for (const meat of meats) {
+      fireEvent.click(panel.getByRole("button", { name: meat }));
+      const cuts = meatCuts(guide.rows, meat);
+      expect(names("Cut")).toHaveLength(cuts.length);
+      cuts.forEach((cut, index) => {
+        fireEvent.click(names("Cut")[index] as HTMLElement);
+        expect(panel.getByRole("heading", { level: 2, name: cut.cut })).toBeInTheDocument();
+        expect(panel.getAllByRole("rowheader")).toHaveLength(cut.rows.length);
+      });
+    }
+    expect(panel.getByText(guide.safety)).toBeInTheDocument();
+    expect(panel.getByText(guide.thermometer)).toBeInTheDocument();
+    fireEvent.click(panel.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(router.state.location.href).toBe("/");
   });
 
   it("swaps meats, and uses the first one when the address makes no sense", async () => {
@@ -79,7 +95,7 @@ describe("meat guide", () => {
   it("copes when the sheet has no meat guide", async () => {
     const without = { ...book, meatGuide: null };
     const { unmount } = await renderApp("/", { book: without });
-    expect(screen.queryByText("Meat temps and times")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Meat temps" })).not.toBeInTheDocument();
     unmount();
     await renderApp("/meat", { book: without });
     expect(screen.getByText(/no meat guide in the recipe sheet/)).toBeInTheDocument();
