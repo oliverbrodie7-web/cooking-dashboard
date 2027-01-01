@@ -7,7 +7,7 @@ This project was built with [Lovable](https://lovable.dev).
 ## What it does
 
 - **Home page:** every recipe on one line under its type, with a yellow dot on recipes not cooked before. Tap the title or a heading to see one type with larger pictures. Search looks through every type.
-- **Recipe page:** ingredients and steps you can tick off, timers, the gluten check, a switch for the Not cooked before label, and a button to add a photo.
+- **Recipe page:** ingredients and steps you can tick off, timers, the gluten check, a switch for the Not cooked before label, and a button to add a photo. A section called For a [time] dinner gets an Eat at button, which moves its times on this device until the end of the day of that dinner.
 - **Cooking screen:** one large step at a time, with the screen kept on.
 - **Shopping list:** untick what you already have, then email the list to Ollie or copy it. The Apps Script decides the address, so a list can go nowhere else.
 - **Meat guide:** temperatures and times for each cut. It opens over the home page from Meat temps. The separate page at `/meat` still works.

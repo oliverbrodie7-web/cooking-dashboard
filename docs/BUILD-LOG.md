@@ -166,3 +166,10 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Checked: the change matches the checksum supplied with it. All CHECKS pass (140 tests). No private setting names appear in the files sent to the browser.
 - Also tried in a browser at four sizes, from a phone to a large screen: choosing a type from the title and from a heading, "Show all recipes", searching for honey, opening and closing the meat guide, and opening a recipe. Nothing ran off the side and there were no errors.
 - Not tested yet: a real iPad, or the live site.
+
+## Eat at button (02/01/2027)
+
+- Added: a recipe section such as "For a 6:30 pm dinner" has a button to choose another dinner time. Every time in that section and its heading moves to suit. The choice stays on the device until the end of the day of that dinner. Nothing is written to the sheet.
+- Checked: the change matches the checksum supplied with it. 16 new tests, and all CHECKS pass (156 tests).
+- Also tried in a browser at iPad, phone and large screen sizes on Smoked brisket: moving the time, loading the page again, Reset, and the note shown when it is too late to start. Pan seared steak has no button, which is correct.
+- Not tested yet: a real iPad, or the live site.

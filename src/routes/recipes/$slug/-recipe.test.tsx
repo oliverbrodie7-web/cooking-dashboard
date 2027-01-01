@@ -36,8 +36,8 @@ describe("recipe page", () => {
       expect(headings.slice(-recipe.info.length)).toEqual(recipe.info.map((info) => info.heading));
       expect(headings).toContain("Gluten check");
       for (const info of recipe.info) {
-        expect(section(info.heading).textContent).toBe(
-          info.heading + info.rows.map((row) => row.label + row.text + row.value).join(""),
+        expect(section(info.heading).querySelector("dl")?.textContent).toBe(
+          info.rows.map((row) => row.label + row.text + row.value).join(""),
         );
       }
     },

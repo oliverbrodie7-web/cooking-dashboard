@@ -85,7 +85,7 @@ function RecipeView({ recipe, recipes }: { recipe: Recipe; recipes: Recipe[] }) 
         </div>
         <div>
           <StepList recipe={sized} ticks={ticks} />
-          <InfoSections sections={recipe.info} />
+          <InfoSections slug={recipe.slug} sections={recipe.info} />
         </div>
       </div>
     </main>
