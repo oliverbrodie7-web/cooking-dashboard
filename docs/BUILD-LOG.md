@@ -226,3 +226,13 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Good to know: in a browser, opening the cooking screen on an old page after an update loads the new version without the button, because the old files are gone. Ticks are kept.
 - Good to know: the version before this has no button, so the app has to be opened twice after this update.
 - Not tested yet: a real iPad, or the live site.
+
+## Open the newest version when the app starts (02/01/2027)
+
+- Changed: when the home screen app starts, it asks the site which version is newest before it opens, and opens a new one straight away. Before, it was one start behind.
+- Kept: with no internet, slow internet or a site that is down, it still opens from the saved copy.
+- Added: coming back to the list of recipes loads a new version by itself. On a recipe, or while a timer is running, the button shows and waits for a tap. This part works the same in a browser.
+- Checked: the change matches the checksum supplied with it. 2 new tests, and all CHECKS pass (207 tests). No private setting names appear in the files sent to the browser.
+- Also tried with finished builds in a browser set up to act like the home screen app, by publishing a second version. Starting the app opened the new version. With no internet or the site down, the saved copy opened in under half a second. When only the new page was slow, it took about 4 seconds to give up and open the saved copy.
+- Good to know: the version before this still opens one start behind, so its button has to be tapped once. The new way takes over a few seconds after that tap. In one test the app was closed about 3 seconds after the tap, and the next update opened one start behind.
+- Not tested yet: a real iPad or iPhone, or the live site.

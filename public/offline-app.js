@@ -43,14 +43,37 @@ self.addEventListener("message", (event) => {
   event.waitUntil(freshHomePage().then(done, done));
 });
 
-// The kept page at once, while a new one is fetched for next time.
+// The newest version every time. /version is tiny, so asking it first takes a moment, and the kept
+// page then opens at once unless the site has been updated. With no internet, or a slow connection,
+// the kept page opens anyway and the page itself offers the new version, see new-version.tsx.
 async function homePage(event) {
   const cache = await caches.open(CACHE);
   const kept = await cache.match("/");
   if (!kept) return freshHomePage();
-  event.waitUntil(freshHomePage().catch(() => undefined));
-  return kept;
+  const updated = isUpdated(kept.clone());
+  const fresh = freshHomePage().catch(() => undefined);
+  event.waitUntil(fresh);
+  if (!(await within(1500, updated))) return kept;
+  const page = await within(4000, fresh);
+  return page?.ok ? page : kept;
 }
+
+// Every build gives the site's main file a new name, see src/lib/app-version.ts
+const mainFile = async (page) =>
+  /<script[^>]*\ssrc="(\/assets\/[^"]+\.js)"/.exec(await page.text())?.[1];
+
+async function isUpdated(kept) {
+  try {
+    const newest = await fetch("/version", { cache: "no-store" });
+    const [before, now] = await Promise.all([mainFile(kept), newest.ok && mainFile(newest)]);
+    return !!now && now !== before;
+  } catch {
+    return false;
+  }
+}
+
+const within = (time, answer) =>
+  Promise.race([answer, new Promise((done) => setTimeout(done, time))]);
 
 // A new page is only kept once its own files are, so it is never left without them.
 async function freshHomePage() {

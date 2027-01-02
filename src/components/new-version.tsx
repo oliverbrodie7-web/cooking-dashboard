@@ -1,6 +1,7 @@
 import { RefreshCw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { useTimers } from "@/components/timers/timer-context";
 import { isOutOfDate, loadNewest } from "@/lib/app-version";
 
 const EVERY = 15 * 60_000;
@@ -10,26 +11,39 @@ const AT_MOST = 5_000;
 /**
  * A button that appears when the site has been updated since it was opened. An app left open on
  * an iPad never starts again by itself, so it would stay on the old version.
+ *
+ * Coming back to the list of recipes loads the new version straight away. Anywhere else it waits
+ * for a tap, and so does a running timer, because its sound stays off after a reload until the
+ * next tap.
  */
 export function NewVersion() {
   const [ready, setReady] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const { timers } = useTimers();
+  const timing = useRef(false);
+  useEffect(() => {
+    timing.current = timers.length > 0;
+  }, [timers]);
+
   useEffect(() => {
     let last = 0;
-    async function check() {
+    async function check(cameBack = false) {
       if (document.visibilityState !== "visible" || Date.now() - last < AT_MOST) return;
       last = Date.now();
-      if (await isOutOfDate()) setReady(true);
+      if (!(await isOutOfDate())) return;
+      if (cameBack && window.location.pathname === "/" && !timing.current) void loadNewest();
+      else setReady(true);
     }
+    const comeBack = () => void check(true);
     void check();
     const clock = setInterval(check, EVERY);
-    document.addEventListener("visibilitychange", check);
-    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", comeBack);
+    window.addEventListener("focus", comeBack);
     return () => {
       clearInterval(clock);
-      document.removeEventListener("visibilitychange", check);
-      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", comeBack);
+      window.removeEventListener("focus", comeBack);
     };
   }, []);
 
