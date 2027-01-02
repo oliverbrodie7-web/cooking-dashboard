@@ -17,7 +17,7 @@ Ticks and timers are kept on the device you are using. There is no login and no 
 
 Both looks share the same pages. `data-look` on the `<html>` element says which one is showing, and `src/styles.css` does the rest.
 
-**iPad app:** add the site to the home screen from Safari and it opens full screen, at once, and without internet. `public/offline-app.js` does this and only runs in the home screen app, never in a browser tab. `src/hooks/use-kept-recipes.ts` keeps the last live recipes on the device.
+**iPad app:** add the site to the home screen from Safari and it opens full screen, at once, and without internet. `public/offline-app.js` does this and only runs in the home screen app, never in a browser tab. `src/hooks/use-kept-recipes.ts` keeps the last live recipes on the device. When the site has been updated since it was opened, a button offers the new version, in the app and in a browser. `src/lib/app-version.ts` checks each time someone comes back, and every 15 minutes.
 
 ## Where the recipes come from
 

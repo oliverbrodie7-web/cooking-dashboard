@@ -25,6 +25,18 @@ describe("tick offs", () => {
     expect(clear()).not.toBeInTheDocument();
   });
 
+  it("shows a circle beside every ingredient and step, and fills it in", async () => {
+    await renderApp(RIBS);
+    const boxes = screen.getAllByRole("checkbox");
+    const circles = document.querySelectorAll(".tick");
+    expect(circles).toHaveLength(boxes.length);
+    const rest = box("Done: Rest").parentElement?.querySelector(".tick");
+    expect(rest).toHaveTextContent(/^\d+$/);
+    fireEvent.click(box("Done: Rest"));
+    expect(rest?.querySelector("svg")).toBeInTheDocument();
+    expect(document.querySelectorAll(".tick svg")).toHaveLength(1);
+  });
+
   it("remembers ticks for each recipe on its own", async () => {
     const first = await renderApp(RIBS);
     fireEvent.click(box("Done: Rest"));

@@ -35,7 +35,9 @@ export function StepList({ recipe, ticks }: StepListProps) {
                   checked={ticks.has(step.key)}
                   onChange={(event) => ticks.set(step.key, event.target.checked)}
                 />
-                <span aria-hidden="true">{ticks.has(step.key) ? <Check /> : step.number}</span>
+                <span className="tick" aria-hidden="true">
+                  {ticks.has(step.key) ? <Check /> : step.number}
+                </span>
                 <span className="sr-only">Done: {step.label}</span>
               </label>
               <div className="step-body">

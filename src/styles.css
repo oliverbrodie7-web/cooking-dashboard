@@ -304,6 +304,33 @@
     }
   }
 
+  /* Above any timers. On a phone it also sits above anything in the bottom corner. */
+  .new-version {
+    position: fixed;
+    bottom: calc(max(20px, env(safe-area-inset-bottom)) + var(--timer-bar-height, 0px));
+    right: 0;
+    left: 0;
+    z-index: 9;
+    gap: 10px;
+    width: max-content;
+    min-height: 50px;
+    margin: 0 auto;
+    padding: 0 20px;
+    box-shadow: 0 8px 24px oklch(0 0 0 / 0.22);
+    font-size: 17px;
+    animation: panel-in 0.2s ease-out;
+
+    @media (max-width: 699px) {
+      bottom: calc(76px + var(--timer-bar-height, 0px));
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+      stroke-width: 1.8;
+    }
+  }
+
   .text-link {
     min-height: 44px;
     font-weight: 500;
@@ -1923,7 +1950,7 @@
 
     @variant day {
       @variant mid {
-        padding-right: 26px;
+        padding-right: 22px;
       }
     }
 
@@ -1962,6 +1989,7 @@
 
   .recipe-method {
     grid-area: method;
+    position: relative;
 
     @variant day {
       min-height: 60dvh;
@@ -1980,6 +2008,26 @@
     @variant night {
       @variant mid {
         padding-top: 26px;
+      }
+    }
+  }
+
+  /* Level with the first heading, so the page never moves when it appears */
+  .clear-ticks {
+    position: absolute;
+    top: 12px;
+    right: 0;
+    z-index: 1;
+
+    @variant day {
+      right: var(--edge-right);
+    }
+
+    @variant night {
+      top: 0;
+
+      @variant mid {
+        top: 24px;
       }
     }
   }
@@ -2011,7 +2059,12 @@
     }
 
     &:has(:checked) {
-      opacity: 0.4;
+      .ingredient-side,
+      b,
+      .ingredient-words > span,
+      small {
+        opacity: 0.45;
+      }
 
       b,
       .ingredient-words > span,
@@ -2022,8 +2075,8 @@
 
     @variant day {
       display: grid;
-      grid-template-columns: 54px minmax(0, 1fr);
-      gap: 10px;
+      grid-template-columns: 22px 46px minmax(0, 1fr);
+      gap: 8px;
       align-items: center;
       min-height: 56px;
       font-size: 16px;
@@ -2045,7 +2098,7 @@
 
     @variant night {
       display: grid;
-      grid-template-columns: 84px minmax(0, 1fr);
+      grid-template-columns: 22px 84px minmax(0, 1fr);
       gap: 0 12px;
       min-height: 45px;
       padding: 10px 0;
@@ -2060,8 +2113,12 @@
         font-weight: 500;
       }
 
+      > .tick {
+        margin-top: 1px;
+      }
+
       small {
-        grid-column: 2;
+        grid-column: 3;
         color: var(--color-muted-foreground);
         font-size: 15.5px;
       }
@@ -2071,7 +2128,7 @@
   .ingredients {
     @variant day {
       display: grid;
-      gap: 4px 18px;
+      gap: 4px 14px;
 
       @variant wide {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2125,23 +2182,43 @@
     }
   }
 
-  .step-tick {
-    cursor: pointer;
-    color: var(--color-muted-foreground);
-    font-size: 18px;
+  /* An empty circle can be ticked off, and fills in once it is */
+  .tick {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1.5px solid var(--color-muted-foreground);
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transition:
+      background-color 0.15s,
+      border-color 0.15s;
 
-    @variant night {
-      font: 300 32px/1 var(--font-heading);
+    :checked ~ & {
+      border-color: var(--color-foreground);
+      background-color: var(--color-foreground);
+      color: var(--color-background);
     }
 
     svg {
+      width: 62%;
+      height: 62%;
+      stroke-width: 2.6;
+    }
+
+    .ingredient > & {
       width: 22px;
       height: 22px;
-      margin-top: 2px;
-      color: var(--color-hot);
-      stroke-width: 2;
     }
+  }
+
+  .step-tick {
+    cursor: pointer;
 
     &::after {
       content: "";

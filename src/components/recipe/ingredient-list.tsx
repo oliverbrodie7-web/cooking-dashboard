@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { IngredientPicture } from "@/components/pictures";
@@ -46,6 +47,9 @@ export function IngredientList({ groups, ticks, children }: IngredientListProps)
                     checked={ticks.has(key)}
                     onChange={(event) => ticks.set(key, event.target.checked)}
                   />
+                  <span className="tick" aria-hidden="true">
+                    {ticks.has(key) && <Check />}
+                  </span>
                   <span className="ingredient-side day-only">
                     <IngredientPicture name={item.name} />
                   </span>

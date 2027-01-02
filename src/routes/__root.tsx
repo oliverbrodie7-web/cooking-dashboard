@@ -11,6 +11,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
+import { NewVersion } from "@/components/new-version";
 import { TimerBar } from "@/components/timers/timer-bar";
 import { TimerProvider } from "@/components/timers/timer-provider";
 import { useHomeScreenApp } from "@/hooks/use-home-screen-app";
@@ -152,6 +153,8 @@ function RootComponent() {
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
           </div>
+          {/* Never in the way of a step */}
+          {!cooking && <NewVersion />}
           {!cooking && <TimerBar />}
         </div>
       </TimerProvider>

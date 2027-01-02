@@ -215,3 +215,14 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Checked: the change matches the checksum supplied with it. 25 new tests, and all CHECKS pass (198 tests). No private setting names appear in the files sent to the browser.
 - Also tried in a browser on all 14 recipes in the saved copy, in Kitchen and Bistro, at both iPad sizes and a phone size: the last ingredient and the gluten check can be seen, no drawing is cut off, and nothing runs off the side. Pan seared steak shows 6:20 pm for a 6:30 pm dinner, and both move together. Smoked brisket still shows the sheet's own plan.
 - Not tested yet: the newer recipes that are only in the real sheet, a real iPad, or the live site.
+
+## Update button and circles for ticking (02/01/2027)
+
+- Added: when the site has been updated since it was opened, a button says "New version, tap to update", in the iPad app and in a browser. It never shows on the cooking screen. Ticks, timers and dinner times are kept.
+- Added: every ingredient and step has a circle beside it, which fills in with a tick when tapped. Clear ticks sits level with the first steps heading, so the page no longer moves when it appears.
+- Checked: the change matches the checksum supplied with it. 7 new tests, and all CHECKS pass (205 tests). No private setting names appear in the files sent to the browser.
+- Also tried in a browser at three sizes in Kitchen and Bistro: every ingredient and step has a circle, tapping fills it in, and Clear ticks empties them without the page moving.
+- Also tried publishing a second build while the first was open. The button appeared in the app and in a browser, one tap loaded the new version on the same page, and a tick was kept. In the app a running timer was kept too, and the new version then opened without internet.
+- Good to know: in a browser, opening the cooking screen on an old page after an update loads the new version without the button, because the old files are gone. Ticks are kept.
+- Good to know: the version before this has no button, so the app has to be opened twice after this update.
+- Not tested yet: a real iPad, or the live site.

@@ -75,11 +75,6 @@ function RecipeView({ recipe, recipes }: { recipe: Recipe; recipes: Recipe[] }) 
       <RecipeHeader recipe={sized} timeline={timeline} startAt={Math.max(0, nextStep) + 1} />
       <div className="recipe-tools">
         <NotCookedSwitch recipe={recipe} />
-        {ticks.count > 0 && (
-          <button type="button" className="text-link" onClick={ticks.clear}>
-            Clear ticks
-          </button>
-        )}
         <ShoppingList recipe={sized} />
         <PhotoButton recipe={recipe} />
       </div>
@@ -91,6 +86,11 @@ function RecipeView({ recipe, recipes }: { recipe: Recipe; recipes: Recipe[] }) 
         <GoesWith recipe={recipe} recipes={recipes} />
       </div>
       <div className="recipe-method">
+        {ticks.count > 0 && (
+          <button type="button" className="text-link clear-ticks" onClick={ticks.clear}>
+            Clear ticks
+          </button>
+        )}
         <StepList recipe={sized} ticks={ticks} />
         <InfoSections sections={others.filter((section) => !isGluten(section))} />
       </div>

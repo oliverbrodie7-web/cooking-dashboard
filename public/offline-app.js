@@ -36,6 +36,13 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
+// The page asks for this before it loads a new version, see src/lib/app-version.ts
+self.addEventListener("message", (event) => {
+  if (event.data !== "keep-newest") return;
+  const done = () => event.ports[0]?.postMessage("done");
+  event.waitUntil(freshHomePage().then(done, done));
+});
+
 // The kept page at once, while a new one is fetched for next time.
 async function homePage(event) {
   const cache = await caches.open(CACHE);
@@ -47,7 +54,7 @@ async function homePage(event) {
 
 // A new page is only kept once its own files are, so it is never left without them.
 async function freshHomePage() {
-  const response = await fetch("/");
+  const response = await fetch("/", { cache: "no-store" });
   if (!response.ok) return response;
   const cache = await caches.open(CACHE);
   const html = await response.clone().text();
