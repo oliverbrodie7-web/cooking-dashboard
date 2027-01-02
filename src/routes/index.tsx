@@ -1,12 +1,13 @@
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { Search } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 
-import { FilterRow } from "@/components/filter-row";
+import { LookSwitch } from "@/components/look-switch";
 import { MeatPanel } from "@/components/meat/meat-panel";
-import { RecipeCards } from "@/components/recipe-cards";
-import { RecipeContents } from "@/components/recipe-contents";
+import { RecipeMenu } from "@/components/recipe-menu";
 import { TypePicker } from "@/components/type-picker";
+import { TypeTabs } from "@/components/type-tabs";
 import { useRecipeBook } from "@/hooks/use-kept-recipes";
 import { recipeBookQuery } from "@/lib/recipe-book.query";
 import {
@@ -14,8 +15,8 @@ import {
   EVERYONE,
   filterRecipes,
   NO_FILTERS,
+  otherOwners,
   ownedBy,
-  recipeOwners,
   shortDate,
   TIME_FILTERS,
   type RecipeFilters,
@@ -32,6 +33,7 @@ const searchSchema = z.object({
     .default(NO_FILTERS.time)
     .catch(NO_FILTERS.time),
   who: z.string().default(NO_FILTERS.who).catch(NO_FILTERS.who),
+  fresh: z.boolean().default(NO_FILTERS.fresh).catch(NO_FILTERS.fresh),
 });
 
 // The home route ships no og:image, so serve-time hosting can inject the
@@ -64,8 +66,8 @@ function Index() {
 
   const filters: RecipeFilters = { ...search, q };
   const recipes = filterRecipes(data.recipes, filters);
-  const owners = recipeOwners(data.recipes);
-  const everything = filters.type === ALL_TYPES && !q.trim();
+  const { type, time, who, fresh } = filters;
+  const narrowed = Boolean(q.trim()) || type !== ALL_TYPES || time !== "any" || who !== EVERYONE;
 
   // Replacing the address keeps one press of Back leaving the page, however much was typed.
   function change(next: Partial<RecipeFilters>, resetScroll = false) {
@@ -73,57 +75,75 @@ function Index() {
     void navigate({ search: { ...filters, ...next }, replace: true, resetScroll });
   }
 
-  const chooseType = (type: string) => change({ type, q: "" }, true);
+  const chooseType = (chosen: string) => change({ type: chosen, q: "" }, true);
 
   return (
     <>
       <header className="home-bar">
-        <div className="page">
-          <TypePicker
-            recipes={ownedBy(data.recipes, filters.who)}
-            chosen={filters.type}
-            onChoose={chooseType}
-          />
+        <h1>
+          <span className="day-only">Recipes</span>
+          <TypePicker recipes={ownedBy(data.recipes, who)} chosen={type} onChoose={chooseType} />
+        </h1>
+        <label className="search-box">
+          <Search aria-hidden="true" />
           <input
             type="search"
-            className="search-box"
-            placeholder="Search a recipe or ingredient"
+            placeholder="Search"
             aria-label="Search a recipe or ingredient"
             autoComplete="off"
             value={q}
             // A search always looks through every type.
             onChange={(event) => change({ q: event.target.value, type: ALL_TYPES })}
           />
-          {data.meatGuide?.rows.length ? <MeatPanel guide={data.meatGuide} /> : null}
-        </div>
+        </label>
+        {data.meatGuide?.rows.length ? <MeatPanel guide={data.meatGuide} /> : null}
+        <LookSwitch />
+        <TypeTabs
+          recipes={ownedBy(data.recipes, who)}
+          chosen={q.trim() ? "" : type}
+          onChoose={chooseType}
+        />
       </header>
-      <main className="page home-list">
-        <div className="home-under">
-          <div className="home-filters">
-            <FilterRow
-              label="Cooking time"
-              options={TIME_FILTERS}
-              chosen={filters.time}
-              onChoose={(time) => change({ time })}
-            />
-            {owners.length > 1 && (
-              <FilterRow
-                label="Whose recipe"
-                options={[EVERYONE, ...owners].map((name) => ({ value: name, label: name }))}
-                chosen={filters.who}
-                onChoose={(who) => change({ who })}
-              />
-            )}
-          </div>
-          {everything ? (
-            <p className="new-key" aria-hidden="true">
-              <span className="new-dot" /> Not cooked before
-            </p>
-          ) : (
+      <main className="home-list">
+        <div className="filters" role="group" aria-label="Filters">
+          {(narrowed || fresh) && (
             <button type="button" className="text-link" onClick={() => change(NO_FILTERS, true)}>
               Show all recipes
             </button>
           )}
+          {TIME_FILTERS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              className="filter"
+              aria-pressed={time === value}
+              onClick={() => change({ time: time === value ? "any" : value })}
+            >
+              {label}
+            </button>
+          ))}
+          {data.recipes.some((recipe) => recipe.cookedBefore === "no") && (
+            <button
+              type="button"
+              className="filter"
+              aria-pressed={fresh}
+              onClick={() => change({ fresh: !fresh })}
+            >
+              <span className="new-dot" aria-hidden="true" />
+              Not cooked before
+            </button>
+          )}
+          {otherOwners(data.recipes).map((name) => (
+            <button
+              key={name}
+              type="button"
+              className="filter"
+              aria-pressed={who === name}
+              onClick={() => change({ who: who === name ? EVERYONE : name })}
+            >
+              {name}'s
+            </button>
+          ))}
         </div>
         <p role="status" className="sr-only">
           {recipes.length === 1 ? "1 recipe" : `${recipes.length} recipes`}
@@ -134,17 +154,15 @@ function Index() {
             {!data.upToDate && " Getting your latest recipes."}
           </p>
         )}
-        {recipes.length === 0 ? (
+        {recipes.length ? (
+          <RecipeMenu recipes={recipes} oneType={type !== ALL_TYPES} />
+        ) : (
           <div className="no-match">
             <p>Nothing matches that. Try another word, type or time.</p>
             <button type="button" className="button-main mt-6" onClick={() => change(NO_FILTERS)}>
               Clear search and filters
             </button>
           </div>
-        ) : everything ? (
-          <RecipeContents recipes={recipes} onChooseType={chooseType} />
-        ) : (
-          <RecipeCards recipes={recipes} />
         )}
       </main>
     </>

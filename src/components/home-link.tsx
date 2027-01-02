@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { ChevronLeft } from "lucide-react";
 
 import { useGoBack } from "@/hooks/use-go-back";
 
@@ -9,12 +10,13 @@ export function HomeLink() {
   return (
     <Link
       to="/"
-      className="text-link"
+      className="back-link"
       onClick={(event) => {
         const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0;
         if (!newTab && goBack()) event.preventDefault();
       }}
     >
+      <ChevronLeft aria-hidden="true" />
       All recipes
     </Link>
   );

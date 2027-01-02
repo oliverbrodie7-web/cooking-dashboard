@@ -1,4 +1,5 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { Camera } from "lucide-react";
 import { useState } from "react";
 
 import { savePhoto } from "@/lib/recipe-book.functions";
@@ -43,7 +44,8 @@ export function PhotoButton({ recipe }: { recipe: Recipe }) {
         {state === "saving" && "Saving photo"}
         {state === "failed" && "That photo didn't save. Try again."}
       </span>
-      <label className="text-link" aria-disabled={state === "saving"}>
+      <label className="tool" aria-disabled={state === "saving"}>
+        <Camera aria-hidden="true" />
         {recipe.photoUrl ? "Change photo" : "Add photo"}
         <input
           type="file"

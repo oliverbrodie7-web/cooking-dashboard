@@ -43,7 +43,8 @@ describe("not cooked before", () => {
     const mixed = bookWith("yes");
     mixed.recipes[0] = { ...mixed.recipes[0]!, cookedBefore: "no" };
     await renderApp("/?type=Slow%20cook", { book: mixed });
-    expect(screen.getAllByText("Not cooked before")).toHaveLength(1);
+    const marked = screen.getAllByRole("link", { name: /Not cooked before/ });
+    expect(marked.map((link) => link.getAttribute("href"))).toEqual(["/recipes/smoked-pork-ribs"]);
   });
 
   it("turns off when tapped, and saves it", async () => {

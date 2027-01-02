@@ -3,12 +3,18 @@ import { useEffect, useRef } from "react";
 import { useClock, useTimers } from "@/components/timers/timer-context";
 import { clockText } from "@/lib/time-left";
 
+type TimerBarProps = {
+  /** The cooking screen already shows its own step's timer. */
+  except?: string | undefined;
+};
+
 /**
  * Every running timer. It stays at the bottom of the screen but still takes up its own room
  * in the page, so it never covers the end of it.
  */
-export function TimerBar() {
-  const { timers, stop } = useTimers();
+export function TimerBar({ except }: TimerBarProps) {
+  const { timers: all, stop } = useTimers();
+  const timers = all.filter((timer) => timer.id !== except);
   const now = useClock();
   const bar = useRef<HTMLElement>(null);
   const shown = timers.length > 0 && now > 0;

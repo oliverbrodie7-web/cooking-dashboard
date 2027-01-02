@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 
-import { EatAt } from "@/components/recipe/eat-at";
-import { NotCookedSwitch } from "@/components/recipe/not-cooked-switch";
-import { RecipeArt } from "@/components/recipe-art";
+import { RecipePicture, SidePictures } from "@/components/pictures";
+import { EatAtButton, EatAtPanel } from "@/components/recipe/eat-at";
 import { makesText } from "@/lib/batch-size";
 import type { Timeline } from "@/lib/dinner-time";
 import type { Recipe } from "@/lib/recipe-sheet";
-import { servesText } from "@/lib/recipe-text";
+import { servesFact } from "@/lib/recipe-text";
 
 type RecipeHeaderProps = {
   recipe: Recipe;
@@ -16,36 +16,57 @@ type RecipeHeaderProps = {
   startAt: number;
 };
 
+/** The title, the picture and the dinner plan. The page's own grid places each one. */
 export function RecipeHeader({ recipe, timeline, startAt }: RecipeHeaderProps) {
+  const [planOpen, setPlanOpen] = useState(false);
+  const { slug, makes } = recipe;
+  const facts = [
+    { label: "Takes", text: recipe.time },
+    makes
+      ? { label: "Makes", text: `${makesText(makes)} ${makes.note}`.trim() }
+      : servesFact(recipe.serves),
+    { label: "Cook on", text: recipe.cookedOn },
+    { label: "Recipe by", text: recipe.whose },
+  ].filter(({ text }) => text);
+
   return (
-    <header className="recipe-head">
-      <div className="recipe-head-text">
+    <>
+      <header className="recipe-head">
         <h1>{recipe.title}</h1>
-        <div className="recipe-facts">
-          {recipe.time && <p className="font-bold text-foreground">{recipe.time}</p>}
-          {recipe.makes ? (
-            <p>{`Makes ${makesText(recipe.makes)} ${recipe.makes.note}`.trim()}</p>
-          ) : (
-            recipe.serves && <p>{servesText(recipe.serves)}</p>
+        <dl className="recipe-facts">
+          {facts.map(({ label, text }) => (
+            <div key={label}>
+              <dt>{label}</dt> <dd>{text}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="recipe-actions">
+          <Link
+            to="/recipes/$slug/cook"
+            params={{ slug }}
+            search={{ step: startAt }}
+            state={{ openedFrom: "recipe" }}
+            className="button-main"
+          >
+            Start cooking
+          </Link>
+          {timeline && (
+            <EatAtButton
+              slug={slug}
+              timeline={timeline}
+              open={planOpen}
+              onToggle={() => setPlanOpen(!planOpen)}
+            />
           )}
-          {recipe.cookedOn && <p>{recipe.cookedOn}</p>}
-          <p className="whose-label">{recipe.whose}</p>
-          <NotCookedSwitch recipe={recipe} />
         </div>
-        <Link
-          to="/recipes/$slug/cook"
-          params={{ slug: recipe.slug }}
-          search={{ step: startAt }}
-          state={{ openedFrom: "recipe" }}
-          className="button-main start-cooking"
-        >
-          Start cooking
-        </Link>
-        {timeline && <EatAt slug={recipe.slug} timeline={timeline} />}
+      </header>
+      <div className="recipe-pictures">
+        <SidePictures recipe={recipe} />
+        <RecipePicture recipe={recipe} large />
       </div>
-      <div className="recipe-strip">
-        <RecipeArt recipe={recipe} />
-      </div>
-    </header>
+      {timeline && planOpen && (
+        <EatAtPanel slug={slug} timeline={timeline} onClose={() => setPlanOpen(false)} />
+      )}
+    </>
   );
 }

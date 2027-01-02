@@ -1,6 +1,6 @@
 import type { InfoSection } from "@/lib/recipe-sheet";
 
-/** Tips, tables and the Gluten check, in sheet order and always in full. */
+/** Tips, tables and the gluten check, always in full. */
 export function InfoSections({ sections }: { sections: InfoSection[] }) {
   return sections.map((section) => (
     <section key={section.heading} className="recipe-section">
@@ -10,7 +10,7 @@ export function InfoSections({ sections }: { sections: InfoSection[] }) {
           <div key={index} className="info-row">
             <dt>{row.label}</dt>
             <dd>{row.text}</dd>
-            {row.value && <dd className="big-red">{row.value}</dd>}
+            {row.value && <dd className="figure">{row.value}</dd>}
           </div>
         ))}
       </dl>

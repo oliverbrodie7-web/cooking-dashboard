@@ -188,3 +188,12 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Checked: the change matches the checksum supplied with it. All CHECKS pass (163 tests). No private setting names appear in the files sent to the browser.
 - Also tried in a browser at five sizes, from a small phone to a large screen, on Smoked brisket: both buttons sit on one line, every time in the plan moves, going back to 6:30 pm works, the panel closes, and nothing runs off the side. Pan seared steak has no Eat at button, which is correct.
 - Not tested yet: a real iPad, or the live site.
+
+## Day and Night looks (02/01/2027)
+
+- Added: two looks, with a Day and Night switch at the top of the home page. Day is white with a drawing of every dish. Night is dark and reads like a restaurant menu. Day shows first, and each device remembers its own choice. Everything the site did before is still there.
+- The drawings are made by `scripts/pictures/make.mjs`, which is only needed again if a drawing changes. It made 504 pictures, about 8 MB in all. The tools it uses are not part of the site.
+- The version before this is commit `394f26a`. It was tagged `before-new-look`, but GitHub refused the tag from this session, so look for the commit instead. To undo this look, revert the commit called "Add the Day and Night looks".
+- Checked: the change matches the checksum supplied with it. All CHECKS pass (172 tests). No private setting names appear in the files sent to the browser.
+- Also tried in a browser at iPad and phone sizes in both looks: the home page, choosing a type, Meat temps, a recipe, ticks, the shopping list, Eat at, the cooking screen and a timer. Nothing ran off the side and there were no errors. Night stays on after loading the page again. With no internet, the home screen app still shows its pictures in both looks.
+- Not tested yet: a real iPad, or the live site.

@@ -52,12 +52,11 @@ function Guide({ guide }: { guide: MeatGuide }) {
 
   return (
     <>
-      <div className="meat-buttons" role="group" aria-label="Meat">
+      <div className="meat-tabs" role="group" aria-label="Meat">
         {meats.map((name) => (
           <button
             key={name}
             type="button"
-            className="meat-button"
             aria-pressed={name === chosen}
             onClick={() =>
               void navigate({
@@ -74,7 +73,7 @@ function Guide({ guide }: { guide: MeatGuide }) {
       </div>
       {guide.safety && (
         <p className="meat-note">
-          <b className="text-primary">Safety.</b> {guide.safety}
+          <b>Safety.</b> {guide.safety}
         </p>
       )}
       {guide.thermometer && (

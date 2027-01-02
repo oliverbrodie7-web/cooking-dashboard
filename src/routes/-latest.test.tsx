@@ -75,11 +75,11 @@ describe("keeping recipes on the device", () => {
 
   it("never keeps the saved copy", async () => {
     await renderApp("/", { from: "saved" });
-    expect(localStorage.getItem("kept-recipes:2")).toBeNull();
+    expect(localStorage.getItem("kept-recipes:3")).toBeNull();
   });
 
   it("ignores a damaged copy", async () => {
-    localStorage.setItem("kept-recipes:2", '{"book":');
+    localStorage.setItem("kept-recipes:3", '{"book":');
     await renderApp("/", { from: "saved" });
     expect(screen.getByText(/Showing the copy/)).toBeInTheDocument();
   });

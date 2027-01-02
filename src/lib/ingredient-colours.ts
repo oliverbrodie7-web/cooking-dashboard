@@ -1,5 +1,5 @@
 /**
- * Each ingredient's own colour, used for the small dots and the recipe artwork.
+ * Each ingredient's own colour, used to fill the bowl of one that has no drawing.
  * Order matters: the first rule that matches wins, so specific names sit above general ones.
  * To give a new ingredient its own colour, add a line above anything more general.
  */
@@ -85,9 +85,6 @@ const SPARE = [
   "#d6b98c",
 ];
 
-/** Pantry staples that would only muddy the artwork. */
-const NOT_IN_ART = /\b(oil|water|salt|pellets|flour|cornflour|ice|vinegar|ghee|pepper)\b/i;
-
 function hash(value: string): number {
   let total = 0;
   for (const letter of value) total = (Math.imul(total, 31) + letter.charCodeAt(0)) >>> 0;
@@ -97,41 +94,4 @@ function hash(value: string): number {
 export function ingredientColour(name: string): string {
   const rule = RULES.find(([pattern]) => pattern.test(name));
   return rule?.[1] ?? SPARE[hash(name.toLowerCase()) % SPARE.length] ?? "#b5533c";
-}
-
-/** Up to seven colours in recipe order, main ingredient first, with no repeats. */
-export function artColours(ingredientNames: string[]): string[] {
-  const colours: string[] = [];
-  for (const name of ingredientNames) {
-    if (NOT_IN_ART.test(name)) continue;
-    const colour = ingredientColour(name);
-    if (!colours.includes(colour)) colours.push(colour);
-  }
-  return colours.length ? colours.slice(0, 7) : [ingredientColour(ingredientNames[0] ?? "recipe")];
-}
-
-/**
- * Soft layers for an SVG with viewBox "0 0 600 300" and preserveAspectRatio="none".
- * Paint `colours[0]` as a full rectangle first, then these paths in order.
- * The same title always gives the same picture, on the server and in the browser.
- */
-export function artLayers(title: string, colours: string[]): { colour: string; path: string }[] {
-  let seed = hash(title);
-  const random = () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
-  };
-  const weights = colours.map((_, index) => (index ? 1.15 - 0.09 * index + random() * 0.55 : 2.1));
-  const total = weights.reduce((sum, weight) => sum + weight, 0);
-  let y = 0;
-  return colours.flatMap((colour, index) => {
-    const top = y;
-    y += ((weights[index] ?? 0) / total) * 300;
-    if (!index) return [];
-    const point = () => Math.round(top + (random() - 0.5) * 46);
-    const path =
-      `M0 ${point()}C90 ${point()} 130 ${point()} 210 ${point()}` +
-      `S350 ${point()} 420 ${point()}S560 ${point()} 600 ${point()}V300H0Z`;
-    return [{ colour, path }];
-  });
 }

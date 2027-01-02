@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 
+import { IngredientPicture } from "@/components/pictures";
 import type { Ticks } from "@/hooks/use-ticks";
-import { ingredientColour } from "@/lib/ingredient-colours";
 import type { IngredientGroup } from "@/lib/recipe-sheet";
+
+/** Too many words to sit under a small picture, such as a list of gear. */
+const LONG = 48;
 
 type IngredientListProps = {
   groups: IngredientGroup[];
@@ -22,15 +25,17 @@ export function IngredientList({ groups, ticks, children }: IngredientListProps)
           {group.items.map((item, index) => {
             const key = ticks.keys.ingredients[before + index];
             return (
-              <li key={key}>
+              <li key={key} className={item.name.length > LONG ? "ingredient-long" : undefined}>
                 <label className="ingredient">
                   <input
                     type="checkbox"
-                    className="tick"
-                    style={{ backgroundColor: ingredientColour(item.name) }}
+                    className="sr-only"
                     checked={ticks.has(key)}
                     onChange={(event) => ticks.set(key, event.target.checked)}
                   />
+                  <span className="day-only">
+                    <IngredientPicture name={item.name} />
+                  </span>
                   <b>{item.amount}</b> <span>{item.name}</span>
                 </label>
               </li>

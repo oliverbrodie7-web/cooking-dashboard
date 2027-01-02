@@ -6,6 +6,7 @@ import { BatchSize } from "@/components/recipe/batch-size";
 import { GoesWith } from "@/components/recipe/goes-with";
 import { IngredientList } from "@/components/recipe/ingredient-list";
 import { InfoSections } from "@/components/recipe/info-sections";
+import { NotCookedSwitch } from "@/components/recipe/not-cooked-switch";
 import { PhotoButton } from "@/components/recipe/photo-button";
 import { RecipeHeader } from "@/components/recipe/recipe-header";
 import { RecipeMissing } from "@/components/recipe/recipe-missing";
@@ -17,7 +18,7 @@ import { useRecipeBook } from "@/hooks/use-kept-recipes";
 import { useTicks } from "@/hooks/use-ticks";
 import { splitTimeline } from "@/lib/dinner-time";
 import { loadRecipe } from "@/lib/load-recipe";
-import type { Recipe } from "@/lib/recipe-sheet";
+import type { InfoSection, Recipe } from "@/lib/recipe-sheet";
 
 export const Route = createFileRoute("/recipes/$slug/")({
   loader: ({ context, params }) => loadRecipe(context.queryClient, params.slug),
@@ -36,6 +37,9 @@ export const Route = createFileRoute("/recipes/$slug/")({
   component: RecipePage,
   notFoundComponent: RecipeNotFound,
 });
+
+/** The gluten check sits with the ingredients. */
+const isGluten = (section: InfoSection) => /gluten/i.test(section.heading);
 
 function RecipePage() {
   const { slug } = Route.useParams();
@@ -58,37 +62,35 @@ function RecipeView({ recipe, recipes }: { recipe: Recipe; recipes: Recipe[] }) 
   const nextStep = ticks.keys.steps.findIndex((key) => !ticks.has(key));
 
   return (
-    <main className="page recipe-page">
+    <main className="recipe-page">
       <nav className="recipe-nav">
-        <div className="recipe-nav-left">
-          <HomeLink />
-          {/* Only the browser knows which page came before */}
-          <ClientOnly>
-            <BackToRecipe recipes={recipes} />
-          </ClientOnly>
-        </div>
-        <div className="recipe-nav-right">
-          {ticks.count > 0 && (
-            <button type="button" className="text-link" onClick={ticks.clear}>
-              Clear ticks
-            </button>
-          )}
-          <PhotoButton recipe={recipe} />
-        </div>
+        <HomeLink />
+        {/* Only the browser knows which page came before */}
+        <ClientOnly>
+          <BackToRecipe recipes={recipes} />
+        </ClientOnly>
       </nav>
       <RecipeHeader recipe={sized} timeline={timeline} startAt={Math.max(0, nextStep) + 1} />
-      <div className="recipe-columns">
-        <div className="recipe-ingredients">
-          <ShoppingList recipe={sized} />
-          <IngredientList groups={sized.ingredients} ticks={ticks}>
-            {sized.makes && <BatchSize makes={sized.makes} usual={usual} onChange={set} />}
-          </IngredientList>
-          <GoesWith recipe={recipe} recipes={recipes} />
-        </div>
-        <div>
-          <StepList recipe={sized} ticks={ticks} />
-          <InfoSections sections={others} />
-        </div>
+      <div className="recipe-tools">
+        <NotCookedSwitch recipe={recipe} />
+        {ticks.count > 0 && (
+          <button type="button" className="text-link" onClick={ticks.clear}>
+            Clear ticks
+          </button>
+        )}
+        <ShoppingList recipe={sized} />
+        <PhotoButton recipe={recipe} />
+      </div>
+      <div className="recipe-ingredients">
+        <IngredientList groups={sized.ingredients} ticks={ticks}>
+          {sized.makes && <BatchSize makes={sized.makes} usual={usual} onChange={set} />}
+        </IngredientList>
+        <InfoSections sections={others.filter(isGluten)} />
+        <GoesWith recipe={recipe} recipes={recipes} />
+      </div>
+      <div className="recipe-method">
+        <StepList recipe={sized} ticks={ticks} />
+        <InfoSections sections={others.filter((section) => !isGluten(section))} />
       </div>
     </main>
   );

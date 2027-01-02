@@ -29,7 +29,7 @@ export function MeatCutTable({ cut }: { cut: MeatCut }) {
                   {isBelow63(row) && <span className="meat-below">Below 63°C</span>}
                 </th>
                 <td>{row.time}</td>
-                <td className="big-red">{takeOffText(row)}</td>
+                <td className="figure">{takeOffText(row)}</td>
                 <td className="meat-rested">{row.afterResting}</td>
               </tr>
             ))}

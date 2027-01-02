@@ -14,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 import { TimerBar } from "@/components/timers/timer-bar";
 import { TimerProvider } from "@/components/timers/timer-provider";
 import { useHomeScreenApp } from "@/hooks/use-home-screen-app";
+import { lookScript, useLookOnPage } from "@/hooks/use-look";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -107,7 +108,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Sofia+Sans:wght@400..700&family=Sofia+Sans+Extra+Condensed:wght@700;800&display=swap",
+        // Instrument Sans is for Day. Newsreader and Geist are for Night.
+        href: "https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Instrument+Sans:wght@400..600&family=Newsreader:opsz,wght@6..72,300..400&display=swap",
       },
     ],
   }),
@@ -119,9 +121,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-AU">
+    // The script below can add data-look before React arrives
+    <html lang="en-AU" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: lookScript }} />
       </head>
       <body>
         {children}
@@ -134,6 +138,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useHomeScreenApp();
+  useLookOnPage();
   // The cooking screen shows the timers itself, above its large buttons.
   const cooking = useRouterState({
     select: (state) => state.matches.some((match) => match.routeId === "/recipes/$slug/cook"),

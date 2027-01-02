@@ -18,11 +18,7 @@ export function BackToRecipe({ recipes }: { recipes: Recipe[] }) {
   if (!from || !canGoBack) return null;
 
   return (
-    <button
-      type="button"
-      className="text-link back-to-recipe"
-      onClick={() => router.history.back()}
-    >
+    <button type="button" className="text-link" onClick={() => router.history.back()}>
       Back to {from.title}
     </button>
   );

@@ -17,7 +17,7 @@ export function MeatPanel({ guide }: { guide: MeatGuide }) {
 
   return (
     <Dialog.Root>
-      <Dialog.Trigger className="meat-open">Meat temps</Dialog.Trigger>
+      <Dialog.Trigger className="tool">Meat temps</Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="shopping-shade" />
         <Dialog.Content className="meat-panel" aria-describedby={undefined}>
@@ -58,7 +58,7 @@ export function MeatPanel({ guide }: { guide: MeatGuide }) {
             </div>
             {guide.safety && (
               <p className="meat-note">
-                <b className="text-primary">Safety.</b> {guide.safety}
+                <b>Safety.</b> {guide.safety}
               </p>
             )}
             {guide.thermometer && (

@@ -2,7 +2,7 @@
 // of the home page and the site's own files, so the app opens at once and works without internet.
 // The recipes themselves are kept by src/hooks/use-kept-recipes.ts.
 const CACHE = "recipes-app-1";
-const MOST_FILES = 200;
+const MOST_FILES = 700;
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -27,8 +27,11 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     if (ours && url.pathname === "/") event.respondWith(homePage(event));
     else if (ours) event.respondWith(otherPage(request));
-  } else if ((ours && url.pathname.startsWith("/assets/")) || url.host.startsWith("fonts.")) {
-    // Site files have a new name whenever they change, so a kept one is never out of date.
+  } else if (
+    (ours && /^\/(assets|pictures)\//.test(url.pathname)) ||
+    url.host.startsWith("fonts.")
+  ) {
+    // Site files and pictures have a new name whenever they change, so a kept one is never out of date.
     event.respondWith(keptFile(request));
   }
 });

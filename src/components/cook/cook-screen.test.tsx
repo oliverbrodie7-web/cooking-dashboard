@@ -47,7 +47,7 @@ describe("cooking screen", () => {
     await showing("Rest");
     expect(router.state.location.href).toBe(`${RIBS}/cook?step=8`);
     expect(screen.queryByRole("button", { name: /done$/ })).not.toBeInTheDocument();
-    press("Close");
+    press("Back to Smoked pork ribs");
     await showing("Smoked pork ribs");
   });
 
@@ -65,15 +65,25 @@ describe("cooking screen", () => {
     await showing("Smoked pork ribs");
   });
 
-  it("shows the step's own ingredients and one timer bar", async () => {
+  it("shows the step's own ingredients, and its timer once", async () => {
     await renderApp(`${RIBS}/cook?step=6`);
     const uses = within(screen.getByRole("list", { name: "Goes in this step" }));
     expect(uses.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
-      "40 gbutter",
-      "60 to 100 gBBQ sauce or apple juice",
+      "40 g butter",
+      "60 to 100 g BBQ sauce or apple juice",
     ]);
+    expect(screen.getByRole("timer")).toHaveTextContent("2:00:00");
     press("Start timer for Wrap");
-    expect(await screen.findAllByRole("region", { name: "Timers" })).toHaveLength(1);
+    const bar = () => screen.queryByRole("region", { name: "Timers" });
+    expect(bar()).not.toBeInTheDocument();
+    // On any other step it moves to the bar
+    press("Next: Sauce");
+    await showing("Sauce");
+    expect(bar()).toHaveTextContent("Wrap, smoked pork ribs");
+    press("Wrap done");
+    await showing("Wrap");
+    press("Stop timer for Wrap");
+    expect(screen.getByRole("button", { name: "Start timer for Wrap" })).toBeInTheDocument();
   });
 
   it("copes with a step number that makes no sense", async () => {

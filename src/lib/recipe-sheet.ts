@@ -45,6 +45,8 @@ export type Recipe = {
   minutes: number;
   mainIngredients: string;
   photoUrl: string;
+  /** A drawing made for this recipe. Most have none, as the site finds one by the name. */
+  drawingUrl: string;
   /** Slugs of the recipes often cooked with this one. Links always work both ways. */
   goesWith: string[];
   ingredients: IngredientGroup[];
@@ -124,10 +126,10 @@ export function parseUses(value: string): StepIngredient[] {
     });
 }
 
-/** Only https links are used as photos, so a stray note in that column can never break a page. */
 /** Where the site serves a photo that is kept in Google Drive. */
 export const photoAddress = (driveId: string): string => `/photos/${driveId}`;
 
+/** Only https links are used as photos, so a stray note in that column can never break a page. */
 function safePhoto(value: string): string {
   if (!/^https:\/\/\S+$/i.test(value)) return "";
   // A photo in Google Drive is private, so the site fetches it through the script.
@@ -300,6 +302,7 @@ export function parseWorkbook(tabs: Workbook): RecipeBook {
       minutes: Number.parseFloat(cell(row, col("minutes"))) || 0,
       mainIngredients: cell(row, col("main ingredients")),
       photoUrl: safePhoto(cell(row, col("photo link"))),
+      drawingUrl: safePhoto(cell(row, col("drawing"))),
       goesWith: [],
     });
   });

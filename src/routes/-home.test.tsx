@@ -1,14 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  filterRecipes,
-  groupRecipes,
-  NO_FILTERS,
-  recipeTypes,
-  shortDate,
-  spreadGroups,
-} from "@/lib/recipe-list";
+import { filterRecipes, groupRecipes, NO_FILTERS, recipeTypes, shortDate } from "@/lib/recipe-list";
 import { book } from "@/test/book";
 import { renderApp } from "@/test/render-app";
 
@@ -39,6 +32,8 @@ describe("recipe list", () => {
     expect(count({ time: "30-to-60" })).toBe(4);
     expect(count({ time: "slow" })).toBe(2);
     expect(count({ q: "honey", type: "Sauce", time: "under-30" })).toBe(1);
+    const fresh = book.recipes.filter((recipe) => recipe.cookedBefore === "no").length;
+    expect(count({ fresh: true })).toBe(fresh);
   });
 
   it("sorts dinner quickest first, with unknown times last", () => {
@@ -51,22 +46,6 @@ describe("recipe list", () => {
         ?.recipes.map((recipe) => recipe.minutes);
     expect(dinner(book.recipes)).toEqual([10, 25, 25, 30, 40, 45]);
     expect(dinner(unknown)).toEqual([25, 25, 30, 40, 45, 0]);
-  });
-
-  it("spreads whole types over the columns, once each and in sheet order", () => {
-    const groups = groupRecipes(book.recipes);
-    const types = groups.map((group) => group.type);
-    for (const count of [1, 2, 3]) {
-      const columns = spreadGroups(groups, count).map((column) => column.map(({ type }) => type));
-      expect(columns).toHaveLength(count);
-      expect(columns.flat().sort()).toEqual([...types].sort());
-      expect(columns[0]?.[0]).toBe(types[0]);
-      for (const column of columns) {
-        expect(column).toEqual(types.filter((name) => column.includes(name)));
-      }
-    }
-    expect(spreadGroups(groups.slice(0, 1), 3)).toHaveLength(1);
-    expect(spreadGroups([], 3)).toEqual([]);
   });
 
   it("writes dates the Australian way", () => {
@@ -84,19 +63,20 @@ describe("home page", () => {
     );
   });
 
-  it("opens one type from its heading, and goes back to everything", async () => {
+  it("opens one type from the row of types, and goes back to everything", async () => {
     const { router } = await renderApp("/");
-    press("Side");
+    const sides = book.recipes.filter((recipe) => recipe.type === "Side").length;
+    press(`Side ${sides}`);
     await waitFor(() => expect(router.state.location.href).toBe("/?type=Side"));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Side");
-    expect(titles()).toHaveLength(book.recipes.filter((recipe) => recipe.type === "Side").length);
+    expect(titles()).toHaveLength(sides);
     press("Show all recipes");
     await waitFor(() => expect(router.state.location.href).toBe("/"));
     expect(titles()).toHaveLength(14);
     expect(router.history.length).toBe(1);
   });
 
-  it("opens one type from the title", async () => {
+  it("opens one type from the title in the Night look", async () => {
     await renderApp("/");
     press("All recipes");
     const picker = within(screen.getByRole("dialog", { name: "What are you after?" }));
@@ -130,30 +110,25 @@ describe("home page", () => {
     it("shows one person's recipes, together with a type and a search", async () => {
       const { router } = await renderApp("/", { book: shared });
       expect(titles()).toHaveLength(14);
-      press("Monique");
+      press("Monique's");
       await waitFor(() => expect(router.state.location.href).toBe("/?who=Monique"));
       expect(titles()).toEqual(["Spaghetti carbonara", "Sweet and sour sauce"]);
-      press("Sauce");
+      press("Sauce 1");
       await waitFor(() => expect(titles()).toEqual(["Sweet and sour sauce"]));
-      press("Ollie");
-      await waitFor(() => expect(titles()).toEqual(["Sweet and sour glaze"]));
-      type("carbonara");
+      type("glaze");
       await waitFor(() => expect(titles()).toHaveLength(0));
-      press("Everyone");
-      await waitFor(() => expect(titles()).toEqual(["Spaghetti carbonara"]));
+      press("Monique's");
+      await waitFor(() => expect(titles()).toEqual(["Smoked pork ribs", "Sweet and sour glaze"]));
       press("Show all recipes");
       await waitFor(() => expect(router.state.location.href).toBe("/"));
       expect(titles()).toHaveLength(14);
     });
 
-    it("names only other people in the list, and everyone on the larger recipes", async () => {
+    it("names only other people in the list", async () => {
       const names = () => screen.getAllByRole("link").map((link) => link.textContent ?? "");
       await renderApp("/", { book: shared });
-      expect(names().filter((name) => name.includes("Monique"))).toHaveLength(2);
+      expect(names().filter((name) => name.includes("Monique's"))).toHaveLength(2);
       expect(names().filter((name) => name.includes("Ollie"))).toHaveLength(0);
-      press("Sauce");
-      await waitFor(() => expect(names().filter((name) => name.includes("Ollie"))).toHaveLength(1));
-      expect(names().filter((name) => name.includes("Monique"))).toHaveLength(1);
     });
 
     it("says so at the top of the recipe", async () => {
@@ -163,7 +138,8 @@ describe("home page", () => {
 
     it("has no filter while every recipe is Ollie's", async () => {
       await renderApp("/");
-      expect(screen.queryByRole("group", { name: "Whose recipe" })).not.toBeInTheDocument();
+      const filters = within(screen.getByRole("group", { name: "Filters" }));
+      expect(filters.queryByRole("button", { name: /'s$/ })).not.toBeInTheDocument();
     });
   });
 
@@ -179,6 +155,31 @@ describe("home page", () => {
     expect(marked.map((link) => link.getAttribute("href"))).toEqual([
       `/recipes/${recipes[0]?.slug}`,
     ]);
+  });
+
+  it("turns a filter on and off", async () => {
+    const { router } = await renderApp("/");
+    press("Over an hour");
+    await waitFor(() => expect(router.state.location.href).toBe("/?time=slow"));
+    expect(titles()).toEqual(["Smoked pork ribs", "Smoked brisket"]);
+    expect(screen.getByRole("button", { name: "Over an hour" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    press("Over an hour");
+    await waitFor(() => expect(router.state.location.href).toBe("/"));
+    expect(titles()).toHaveLength(14);
+  });
+
+  it("shows only what has not been cooked before", async () => {
+    const recipes = book.recipes.map((recipe, index) => ({
+      ...recipe,
+      cookedBefore: index < 2 ? ("no" as const) : ("yes" as const),
+    }));
+    const { router } = await renderApp("/", { book: { ...book, recipes } });
+    press("Not cooked before");
+    await waitFor(() => expect(router.state.location.href).toBe("/?fresh=true"));
+    expect(titles()).toEqual(["Smoked pork ribs", "Smoked brisket"]);
   });
 
   it("opens with the filters in the address, and ignores ones that make no sense", async () => {

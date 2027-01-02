@@ -83,15 +83,19 @@ describe("batch size sums", () => {
   });
 });
 
+/** One line under the title, such as "Makes 2 pizzas". */
+const fact = (label: string) =>
+  screen.queryByText(label, { selector: "dt" })?.parentElement?.textContent;
+
 describe("batch size on the page", () => {
   it("changes every amount, keeps ticks and remembers the size", async () => {
     const { unmount } = await renderApp("/recipes/pizza-dough", { book });
-    expect(screen.getByText("Makes 2 pizzas (25 cm)")).toBeInTheDocument();
-    expect(screen.queryByText("Serves 2")).not.toBeInTheDocument();
+    expect(fact("Makes")).toBe("Makes 2 pizzas (25 cm)");
+    expect(fact("Serves")).toBeUndefined();
     fireEvent.click(screen.getByRole("checkbox", { name: "210 g flour" }));
     fireEvent.click(size().getByRole("button", { name: "Make more" }));
     fireEvent.click(size().getByRole("button", { name: "Make more" }));
-    expect(screen.getByText("Makes 4 pizzas (25 cm)")).toBeInTheDocument();
+    expect(fact("Makes")).toBe("Makes 4 pizzas (25 cm)");
     expect(screen.getByRole("checkbox", { name: "420 g flour" })).toBeChecked();
     expect(screen.getAllByText("13.4 g")).toHaveLength(2);
     unmount();
@@ -108,7 +112,7 @@ describe("batch size on the page", () => {
     expect(size().getByRole("button", { name: "Make fewer" })).toBeDisabled();
     fireEvent.click(size().getByRole("button", { name: "Back to 2" }));
     expect(size().getByText("2 pizzas")).toBeInTheDocument();
-    expect(Object.keys(localStorage)).toEqual(["kept-recipes:2"]);
+    expect(Object.keys(localStorage)).toEqual(["kept-recipes:3"]);
   });
 
   it("emails the size on the screen", async () => {
@@ -133,7 +137,7 @@ describe("batch size on the page", () => {
 
   it("shows no control when the sheet has no Makes row", async () => {
     await renderApp("/recipes/stew", { book });
-    expect(screen.getByText("Serves 4")).toBeInTheDocument();
+    expect(fact("Serves")).toBe("Serves 4");
     expect(screen.queryByRole("group", { name: "How much to make" })).not.toBeInTheDocument();
   });
 });

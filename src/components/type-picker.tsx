@@ -1,32 +1,25 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronDown } from "lucide-react";
 
-import { RecipeArt } from "@/components/recipe-art";
+import { RecipePicture } from "@/components/pictures";
 import { ALL_TYPES, groupRecipes } from "@/lib/recipe-list";
+import { showpiece } from "@/lib/pictures";
 import type { Recipe } from "@/lib/recipe-sheet";
 
 type TypePickerProps = { recipes: Recipe[]; chosen: string; onChoose: (type: string) => void };
 
-/** The page's title. Tapping it opens a full screen of every type of recipe. */
+/** The title in the Night look. Tapping it opens a full screen of every type of recipe. */
 export function TypePicker({ recipes, chosen, onChoose }: TypePickerProps) {
   const groups = groupRecipes(recipes);
-  const options = [
-    { type: ALL_TYPES, count: recipes.length, pictures: groups.slice(0, 4) },
-    ...groups.map((group) => ({
-      type: group.type,
-      count: group.recipes.length,
-      pictures: [group],
-    })),
-  ];
+  // Backwards, so the picture for everything is not the first type's again
+  const options = [{ type: ALL_TYPES, recipes: [...recipes].reverse() }, ...groups];
 
   return (
     <Dialog.Root>
-      <h1>
-        <Dialog.Trigger className="home-title">
-          {chosen === ALL_TYPES ? "All recipes" : chosen}
-          <ChevronDown aria-hidden="true" />
-        </Dialog.Trigger>
-      </h1>
+      <Dialog.Trigger className="type-title night-only">
+        {chosen === ALL_TYPES ? "All recipes" : chosen}
+        <ChevronDown aria-hidden="true" />
+      </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Content className="type-picker" aria-describedby={undefined}>
           <div className="page">
@@ -35,25 +28,19 @@ export function TypePicker({ recipes, chosen, onChoose }: TypePickerProps) {
               <Dialog.Close className="panel-close">Close</Dialog.Close>
             </div>
             <div className="type-options">
-              {options.map(({ type, count, pictures }) => (
+              {options.map(({ type, recipes }) => (
                 <Dialog.Close
                   key={type}
                   className="type-option"
                   aria-current={type === chosen || undefined}
                   onClick={() => onChoose(type)}
                 >
-                  <span className="type-pictures">
-                    {pictures.map(
-                      ({ recipes: [first], ...group }) =>
-                        first && (
-                          <span key={group.type}>
-                            <RecipeArt recipe={{ ...first, photoUrl: "" }} />
-                          </span>
-                        ),
-                    )}
+                  <span className="type-picture">
+                    <TypePicture recipes={recipes} />
                   </span>
                   <span>
-                    {type} <small>{count === 1 ? "1 recipe" : `${count} recipes`}</small>
+                    {type}{" "}
+                    <small>{recipes.length === 1 ? "1 recipe" : `${recipes.length} recipes`}</small>
                   </span>
                 </Dialog.Close>
               ))}
@@ -63,4 +50,9 @@ export function TypePicker({ recipes, chosen, onChoose }: TypePickerProps) {
       </Dialog.Portal>
     </Dialog.Root>
   );
+}
+
+function TypePicture({ recipes }: { recipes: Recipe[] }) {
+  const recipe = showpiece(recipes);
+  return recipe && <RecipePicture recipe={{ ...recipe, photoUrl: "" }} />;
 }

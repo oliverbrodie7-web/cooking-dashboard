@@ -9,15 +9,21 @@
 @source "../src";
 @import "tw-animate-css";
 
-/*
- * There is one light theme only. This line stays because some shared components in
- * src/components/ui use dark: classes. Without it, those would follow the device's dark mode.
- */
-@custom-variant dark (&:is(.dark *));
+/* Some shared components in src/components/ui use dark: classes, so those follow Night. */
+@custom-variant dark (&:is([data-look="night"] *));
 
-/* The main use: an iPad on its side. Laptops and computers get the same layout. */
-@custom-variant kitchen {
-  @media (min-width: 900px) and (orientation: landscape) and (max-height: 1100px) {
+/* The site has two looks. data-look on <html> says which one, see src/hooks/use-look.ts. */
+@custom-variant night (&:is([data-look="night"] *));
+@custom-variant day (&:is(:root:not([data-look="night"]) *));
+
+/* An iPad held upright and anything larger, then an iPad on its side and anything larger */
+@custom-variant mid {
+  @media (min-width: 700px) {
+    @slot;
+  }
+}
+@custom-variant wide {
+  @media (min-width: 1000px) {
     @slot;
   }
 }
@@ -34,7 +40,8 @@
  * The @theme inline block maps CSS custom properties to Tailwind utility
  * classes (e.g. --color-primary -> bg-primary, text-primary).
  *
- * The :root block defines the actual color values using oklch.
+ * The :root block defines the actual color values for Day using oklch, and the
+ * [data-look="night"] block below it changes them for Night.
  * All colors MUST use oklch format.
  *
  * To add a new semantic color:
@@ -43,8 +50,8 @@
  */
 
 @theme inline {
-  --font-heading: "Sofia Sans Extra Condensed", "Arial Narrow", sans-serif;
-  --font-body: "Sofia Sans", system-ui, sans-serif;
+  --font-heading: var(--heading);
+  --font-body: var(--body);
 
   /* One small corner everywhere */
   --radius-sm: var(--radius);
@@ -89,49 +96,62 @@
   --color-sidebar-ring: var(--sidebar-ring);
 
   /* Project semantic tokens */
-  --color-primary-pressed: var(--primary-pressed);
+  --color-hot: var(--hot);
   --color-new: var(--new);
+  --color-stone: var(--stone);
+  --color-stone-text: var(--stone-text);
+  --color-stone-line: var(--stone-line);
 }
 
 :root {
   color-scheme: light;
-  --radius: 3px;
+  --radius: 4px;
+  --heading: "Instrument Sans", system-ui, sans-serif;
+  --body: "Instrument Sans", system-ui, sans-serif;
+  /* Side margins. Everything lines up inside 1320px, while backgrounds reach the edges. */
+  --edge: max(18px, 3.6vw, (100vw - 1320px) / 2);
+  --edge-left: max(var(--edge), env(safe-area-inset-left));
+  --edge-right: max(var(--edge), env(safe-area-inset-right));
 
   --background: oklch(1 0 0);
-  /* Text and thick rules */
-  --foreground: oklch(0.21 0.009 43);
+  --foreground: oklch(0.196 0 0);
   --card: var(--background);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
-  /* Red, for times, temperatures and the main button */
-  --primary: oklch(0.508 0.186 29);
-  --primary-foreground: oklch(1 0 0);
-  --primary-pressed: oklch(0.438 0.161 29);
-  /* Yellow, for a recipe that has not been cooked before */
-  --new: oklch(0.87 0.17 92);
-  /* Quiet button */
-  --secondary: oklch(0.938 0.008 56);
+  /* The main button */
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  /* Times and temperatures */
+  --hot: var(--foreground);
+  /* A recipe that has not been cooked before */
+  --new: oklch(0.727 0.143 78);
+  /* Behind the food, with the quiet text and thin lines that go on it */
+  --stone: oklch(0.895 0.007 89);
+  --stone-text: oklch(0.462 0.009 81);
+  --stone-line: oklch(0.827 0.01 87);
+  --secondary: oklch(0.955 0.004 91);
   --secondary-foreground: var(--foreground);
   --muted: var(--secondary);
   /* Quiet text */
-  --muted-foreground: oklch(0.478 0.014 51);
+  --muted-foreground: oklch(0.504 0.009 81);
   --accent: var(--secondary);
   --accent-foreground: var(--foreground);
   --destructive: var(--primary);
   --destructive-foreground: var(--primary-foreground);
   /* Thin lines */
-  --border: oklch(0.88 0.01 58);
-  --input: var(--border);
+  --border: oklch(0.91 0.007 89);
+  /* The outline of a quiet button */
+  --input: oklch(0.846 0.009 85);
   /* Focus outline */
-  --ring: oklch(0.575 0.21 262);
+  --ring: var(--foreground);
 
   /* Only used by the shared chart and sidebar components */
-  --chart-1: oklch(0.508 0.186 29);
-  --chart-2: oklch(0.7 0.17 55);
+  --chart-1: var(--foreground);
+  --chart-2: var(--new);
   --chart-3: oklch(0.55 0.11 130);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.45 0.08 45);
+  --chart-4: oklch(0.55 0.15 35);
+  --chart-5: var(--muted-foreground);
   --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -142,13 +162,37 @@
   --sidebar-ring: var(--ring);
 }
 
+[data-look="night"] {
+  color-scheme: dark;
+  --radius: 3px;
+  --heading: "Newsreader", Georgia, serif;
+  --body: "Geist", system-ui, sans-serif;
+
+  --background: oklch(0.196 0.012 167);
+  --foreground: oklch(0.937 0.008 91);
+  --card: oklch(0.249 0.016 169);
+  --hot: oklch(0.711 0.154 46);
+  --new: var(--hot);
+  --stone: var(--background);
+  --stone-text: var(--muted-foreground);
+  --stone-line: var(--border);
+  --secondary: oklch(0.288 0.019 168);
+  --muted-foreground: oklch(0.707 0.016 165);
+  --border: oklch(0.317 0.017 166);
+  --input: oklch(0.387 0.021 167);
+  --ring: var(--hot);
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
   }
 
-  body {
+  html {
     background-color: var(--color-background);
+  }
+
+  body {
     color: var(--color-foreground);
     font-family: var(--font-body);
     font-size: 17px;
@@ -163,9 +207,15 @@
   h5,
   h6 {
     font-family: var(--font-heading);
-    font-weight: 800;
-    line-height: 0.96;
-    letter-spacing: -0.005em;
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.032em;
+    text-wrap: balance;
+
+    @variant night {
+      font-weight: 300;
+      letter-spacing: -0.022em;
+    }
   }
 
   a,
@@ -180,7 +230,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-ring);
+    outline: 2px solid var(--color-ring);
     outline-offset: 3px;
   }
 
@@ -196,6 +246,11 @@
 }
 
 @layer components {
+  [data-look="night"] .day-only,
+  :root:not([data-look="night"]) .night-only {
+    display: none !important;
+  }
+
   /* Fills the screen, so the timer bar sits at the bottom even on a short page */
   .site {
     display: flex;
@@ -208,82 +263,52 @@
     flex: 1;
   }
 
-  /* Page width and side margins */
   .page {
-    max-width: 1280px;
-    margin-inline: auto;
-    padding-right: max(clamp(16px, 4vw, 48px), env(safe-area-inset-right));
-    padding-left: max(clamp(16px, 4vw, 48px), env(safe-area-inset-left));
+    padding-right: var(--edge-right);
+    padding-left: var(--edge-left);
   }
 
-  /* Large condensed red type, for times and temperatures */
-  .big-red {
-    font-family: var(--font-heading);
-    font-weight: 800;
-    line-height: 0.96;
-    letter-spacing: -0.005em;
-    color: var(--color-primary);
+  /* Times and temperatures */
+  .figure {
+    color: var(--color-hot);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* The main red button */
   .button-main {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 56px;
+    min-height: 58px;
     padding: 0 28px;
     border-radius: var(--radius);
     background-color: var(--color-primary);
     color: var(--color-primary-foreground);
-    font-size: 19px;
-    font-weight: 700;
-  }
-
-  .button-main:not(:disabled):active {
-    background-color: var(--color-primary-pressed);
-  }
-
-  .button-main:disabled {
-    background-color: var(--color-secondary);
-    color: var(--color-secondary-foreground);
-  }
-
-  .new-label {
-    flex: none;
-    padding: 2px 8px;
-    border-radius: var(--radius);
-    background-color: var(--color-new);
-    color: var(--color-foreground);
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.25;
+    font-size: 18.5px;
+    font-weight: 500;
     white-space: nowrap;
-  }
 
-  /* Whose recipe it is. An outline, so it is never mistaken for the yellow label. */
-  .whose-label {
-    flex: none;
-    align-self: center;
-    padding: 1px 8px;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius);
-    color: var(--color-muted-foreground);
-    font-size: 16px;
-    line-height: 1.25;
-    white-space: nowrap;
-  }
-
-  /* An underlined link or button, still tall enough to tap */
-  .text-link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-
-    @variant kitchen {
-      font-size: 18px;
+    &:not(:disabled):active {
+      opacity: 0.8;
     }
+
+    &:disabled {
+      background-color: var(--color-secondary);
+      color: var(--color-muted-foreground);
+    }
+
+    @media (hover: hover) {
+      &:not(:disabled):hover {
+        opacity: 0.88;
+      }
+    }
+  }
+
+  .text-link {
+    min-height: 44px;
+    font-weight: 500;
+    text-decoration: underline 1px;
+    text-underline-offset: 5px;
 
     &:disabled {
       color: var(--color-muted-foreground);
@@ -291,172 +316,664 @@
     }
   }
 
-  @media (hover: hover) {
-    .button-main:not(:disabled):hover {
-      background-color: var(--color-primary-pressed);
+  /* A quiet button with a small drawing in front of it */
+  .tool,
+  .back-link {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 46px;
+    font-weight: 500;
+    text-align: left;
+
+    svg {
+      flex: none;
+      width: 20px;
+      height: 20px;
+      stroke-width: 1.6;
+    }
+
+    &:disabled,
+    &[aria-disabled="true"] {
+      color: var(--color-muted-foreground);
+    }
+
+    &:active {
+      opacity: 0.6;
+    }
+
+    @media (hover: hover) {
+      &:not(:disabled):hover {
+        text-decoration: underline 1px;
+        text-underline-offset: 5px;
+      }
+    }
+  }
+
+  .back-link {
+    gap: 6px;
+    margin-left: -4px;
+  }
+
+  .new-dot {
+    flex: none;
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--color-new);
+  }
+
+  .new-label {
+    display: flex;
+    gap: 9px;
+    align-items: center;
+
+    &::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--color-new);
+    }
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+  }
+}
+
+/* Pictures */
+@layer components {
+  .drawing {
+    display: block;
+    width: 100%;
+    max-width: none;
+    aspect-ratio: 1;
+  }
+
+  .photo {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ingredient-picture {
+    position: relative;
+    display: block;
+
+    /* Fills the empty bowl */
+    i {
+      position: absolute;
+      top: 20.5%;
+      left: 20.5%;
+      width: 57.2%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      box-shadow: inset 2px 3px 7px oklch(0 0 0 / 35%);
+    }
+  }
+
+  /* Ingredients standing in for a dish that has no drawing */
+  .picture-mix {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+
+    > span {
+      position: absolute;
+      top: 8%;
+      left: 20%;
+      width: 60%;
+
+      &:nth-child(2) {
+        top: 40%;
+        left: 2%;
+        width: 52%;
+      }
+
+      &:nth-child(3) {
+        top: 42%;
+        left: 46%;
+        width: 52%;
+      }
+    }
+
+    > span:only-child {
+      top: 14%;
+      left: 14%;
+      width: 72%;
     }
   }
 }
 
 /* Home page */
 @layer components {
-  /* The title, search and meat guide stay in reach while the recipes scroll */
   .home-bar {
-    position: sticky;
-    top: 0;
-    z-index: 10;
+    display: grid;
+    grid-template-areas: "title look" "search meat" "tabs tabs";
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 22px;
+    align-items: center;
+    padding: 14px var(--edge-right) 0 var(--edge-left);
     background-color: var(--color-background);
 
-    > .page {
-      display: flex;
-      flex-wrap: wrap;
+    /* Stays in reach while the recipes scroll */
+    @variant mid {
+      grid-template-areas: "title search meat look" "tabs tabs tabs tabs";
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
       gap: 4px 26px;
-      align-items: center;
-      padding-top: 12px;
-      padding-bottom: 8px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
 
     h1 {
-      margin-right: auto;
+      grid-area: title;
+      font-size: 36px;
+
+      @variant mid {
+        font-size: 42px;
+      }
     }
 
-    .search-box {
-      order: 1;
-      border-bottom-width: 1px;
+    > .tool {
+      grid-area: meat;
+      white-space: nowrap;
+    }
 
-      @media (min-width: 700px) {
-        order: 0;
-        width: 290px;
+    @variant night {
+      grid-template-areas: "look meat" "search search" "title title";
+      padding-bottom: 6px;
+      text-align: center;
+
+      @variant mid {
+        grid-template-areas: "look search meat" "title title title";
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        position: static;
+      }
+
+      > .tool {
+        justify-self: end;
+      }
+
+      h1 {
+        margin-top: 18px;
       }
     }
   }
 
-  .home-title {
+  .search-box {
+    grid-area: search;
     display: flex;
-    gap: 12px;
+    gap: 8px;
     align-items: center;
-    min-height: 56px;
-    font-size: 46px;
-    text-align: left;
+    border-bottom: 1px solid var(--color-foreground);
+    color: var(--color-muted-foreground);
 
-    @media (min-width: 700px) {
-      font-size: 56px;
+    @variant mid {
+      width: 250px;
     }
 
-    @media (min-width: 1000px) {
-      font-size: 72px;
+    @variant night {
+      border-color: var(--color-border);
+
+      @variant mid {
+        width: 270px;
+      }
+    }
+
+    &:focus-within {
+      box-shadow: 0 1px 0 var(--color-ring);
+      border-color: var(--color-ring);
     }
 
     svg {
       flex: none;
-      width: 0.6em;
-      height: 0.6em;
-      stroke-width: 3;
+      width: 20px;
+      height: 20px;
+      stroke-width: 1.6;
+
+      @variant night {
+        display: none;
+      }
     }
 
-    &:active {
-      color: var(--color-primary);
+    input {
+      flex: 1;
+      width: 0;
+      height: 46px;
+      border-radius: 0;
+      background: none;
+      color: var(--color-foreground);
+      outline: none;
+
+      &::placeholder {
+        color: var(--color-muted-foreground);
+        opacity: 1;
+      }
+
+      @variant night {
+        @variant mid {
+          text-align: center;
+        }
+      }
     }
   }
 
-  .meat-open,
-  .panel-close {
-    flex: none;
-    min-height: 48px;
-    padding: 0 4px;
-    border-bottom: 3px solid var(--color-primary);
-    font-size: 18px;
-    font-weight: 700;
-  }
-
-  .panel-close {
-    border-color: var(--color-foreground);
-  }
-
-  .home-under {
+  .look-switch {
+    grid-area: look;
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 20px;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 48px;
-    margin-bottom: 18px;
-  }
+    gap: 18px;
+    justify-self: start;
 
-  .home-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 44px;
-    max-width: 100%;
-  }
-
-  .contents-whose {
-    color: var(--color-muted-foreground);
-    font-size: 15px;
-    line-height: 1.2;
-  }
-
-  .new-key {
-    color: var(--color-muted-foreground);
-    font-size: 16px;
-  }
-
-  .new-dot {
-    display: inline-block;
-    width: 10px;
-    height: 10px;
-    margin-right: 3px;
-    border-radius: 50%;
-    background-color: var(--color-new);
-    box-shadow: 0 0 0 1px oklch(0.68 0.14 85);
-  }
-
-  .search-box {
-    width: 100%;
-    height: 48px;
-    padding: 0 2px;
-    border-bottom: 2px solid var(--color-foreground);
-    border-radius: 0;
-    background: none;
-
-    &::placeholder {
+    button {
+      min-height: 44px;
+      border-bottom: 1px solid transparent;
       color: var(--color-muted-foreground);
-      opacity: 1;
+
+      &[aria-pressed="true"] {
+        border-color: var(--color-foreground);
+        color: var(--color-foreground);
+      }
     }
   }
 
-  .filter-row {
+  /* One row that scrolls sideways when it does not fit, right to the edges of the screen */
+  .type-tabs,
+  .filters {
     display: flex;
-    gap: 0 18px;
-    max-width: 100%;
+    margin-right: calc(-1 * var(--edge-right));
+    margin-left: calc(-1 * var(--edge-left));
+    padding-right: var(--edge-right);
+    padding-left: var(--edge-left);
     overflow-x: auto;
+    scrollbar-width: none;
 
-    @media (min-width: 761px) {
-      flex-wrap: wrap;
-      gap: 0 22px;
-      overflow-x: visible;
+    > * {
+      flex: none;
+      outline-offset: -3px;
+      white-space: nowrap;
     }
   }
 
-  .filter {
-    flex: none;
-    min-height: 44px;
-    border-bottom: 3px solid transparent;
-    white-space: nowrap;
+  .type-tabs {
+    grid-area: tabs;
+    gap: 22px;
+    border-bottom: 1px solid var(--color-border);
 
-    &[aria-pressed="true"] {
-      border-color: var(--color-primary);
-      font-weight: 700;
+    @variant mid {
+      gap: 26px;
     }
 
-    /* The row scrolls sideways on a phone, which would cut off an outline outside it */
-    @media (max-width: 760px) {
-      outline-offset: -3px;
+    button {
+      min-height: 54px;
+      border-bottom: 2px solid transparent;
+      color: var(--color-muted-foreground);
+      font-size: 18px;
+
+      &[aria-pressed="true"] {
+        border-color: var(--color-foreground);
+        color: var(--color-foreground);
+        font-weight: 500;
+      }
+    }
+
+    sup {
+      top: auto;
+      margin-left: -2px;
+      font-size: 12.5px;
+      vertical-align: 5px;
+    }
+  }
+
+  .type-title {
+    display: inline-flex;
+    gap: 16px;
+    align-items: center;
+    min-height: 72px;
+    font-size: clamp(48px, 6.6vw, 80px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+
+    svg {
+      flex: none;
+      width: 0.3em;
+      height: 0.3em;
+      stroke-width: 1.6;
     }
   }
 
   .home-list {
-    padding-bottom: 40px;
+    padding: 0 var(--edge-right) 60px var(--edge-left);
+  }
+
+  .filters {
+    gap: 8px;
+    align-items: center;
+    padding-block: 14px;
+
+    @variant mid {
+      justify-content: flex-end;
+      padding-block: 16px 18px;
+
+      .text-link {
+        margin-right: auto;
+      }
+    }
+
+    @variant night {
+      gap: 26px;
+      padding-block: 4px 20px;
+
+      @variant mid {
+        justify-content: safe center;
+
+        .text-link {
+          margin-right: 0;
+        }
+      }
+    }
+  }
+
+  .filter {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 15px;
+    border: 1px solid var(--color-input);
+    border-radius: var(--radius);
+    font-size: 16.5px;
+
+    &[aria-pressed="true"] {
+      border-color: var(--color-foreground);
+      background-color: var(--color-foreground);
+      color: var(--color-background);
+    }
+
+    @variant night {
+      padding: 0;
+      border-width: 0 0 1px;
+      border-color: transparent;
+      border-radius: 0;
+      color: var(--color-muted-foreground);
+
+      &[aria-pressed="true"] {
+        border-color: var(--color-hot);
+        background: none;
+        color: var(--color-foreground);
+      }
+    }
+  }
+
+  .saved-note {
+    margin-bottom: 18px;
+    color: var(--color-muted-foreground);
+    font-size: 16px;
+  }
+
+  .no-match {
+    padding: 30px 0 60px;
+    font-size: 20px;
+  }
+
+  .saved-note,
+  .no-match {
+    @variant night {
+      text-align: center;
+    }
+  }
+
+  /* Day: a grid of pictures, straight through every type */
+  .menu {
+    @variant day {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px 12px;
+
+      @variant mid {
+        gap: 30px 18px;
+
+        &:not([data-across="2"]) {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @variant wide {
+        &[data-across="4"] {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+    }
+
+    /* Night: whole types side by side, like a menu */
+    @variant night {
+      padding-top: 6px;
+      column-gap: 30px;
+
+      @variant mid {
+        &:not([data-columns="1"]) {
+          column-count: 2;
+        }
+      }
+
+      @variant wide {
+        &[data-columns="3"] {
+          column-count: 3;
+        }
+      }
+    }
+  }
+
+  .menu-group {
+    @variant day {
+      display: contents;
+
+      h2 {
+        @apply sr-only;
+      }
+    }
+
+    @variant night {
+      break-inside: avoid;
+      padding-bottom: 56px;
+      text-align: center;
+
+      h2 {
+        margin-bottom: 12px;
+        font-size: 36px;
+      }
+    }
+  }
+
+  .menu-group-picture {
+    display: block;
+    width: 220px;
+    margin: 0 auto -6px;
+
+    @variant mid {
+      width: 250px;
+    }
+  }
+
+  .menu-item {
+    display: block;
+
+    h3 {
+      letter-spacing: -0.012em;
+      line-height: 1.22;
+    }
+
+    @variant day {
+      h3 {
+        margin: 10px 0 3px;
+        font-size: 17px;
+
+        @variant mid {
+          margin-top: 13px;
+          font-size: 18.5px;
+        }
+
+        @variant wide {
+          .menu[data-across="3"] & {
+            font-size: 20px;
+          }
+
+          .menu[data-across="2"] & {
+            font-size: 23px;
+          }
+        }
+      }
+    }
+
+    @variant night {
+      min-height: 60px;
+      padding: 9px 8px;
+
+      h3 {
+        font-size: 21.5px;
+        font-weight: 400;
+      }
+    }
+
+    &:active {
+      opacity: 0.6;
+    }
+
+    @media (hover: hover) {
+      &:hover h3 {
+        text-decoration: underline 1px;
+        text-underline-offset: 5px;
+      }
+    }
+  }
+
+  .menu-time {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 9px;
+    align-items: center;
+    color: var(--color-muted-foreground);
+    font-size: 16px;
+    line-height: 1.4;
+
+    @variant night {
+      justify-content: center;
+      font-size: 15.5px;
+    }
+  }
+
+  .menu-picture {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 3px;
+    background-color: var(--color-stone);
+
+    @variant wide {
+      .menu[data-across="3"] & {
+        aspect-ratio: 5 / 4;
+      }
+
+      .menu[data-across="2"] & {
+        aspect-ratio: 16 / 10;
+      }
+    }
+
+    > .drawing,
+    > .picture-mix {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 98%;
+      transform: translate(-50%, -50%);
+      transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+
+      @variant wide {
+        .menu[data-across="3"] & {
+          width: 82%;
+        }
+
+        .menu[data-across="2"] & {
+          width: 64%;
+        }
+      }
+    }
+
+    @media (hover: hover) {
+      .menu-item:hover & > .drawing {
+        transform: translate(-50%, -50%) scale(1.045);
+      }
+    }
+
+    &:has(.photo) .side-picture,
+    .side-picture:nth-child(3) {
+      display: none;
+    }
+  }
+
+  .side-picture {
+    position: absolute;
+    top: -8%;
+    left: -9%;
+    width: 26%;
+
+    + .side-picture {
+      inset: auto -8% -7% auto;
+    }
+
+    /* Not in the same two corners every time */
+    .menu-item:nth-of-type(4n + 2) & {
+      inset: -7% -9% auto auto;
+
+      + .side-picture {
+        inset: auto auto 5% -8%;
+      }
+    }
+
+    .menu-item:nth-of-type(4n + 3) & {
+      inset: auto auto -8% -8%;
+
+      + .side-picture {
+        inset: 9% -7% auto auto;
+      }
+    }
+
+    .menu-item:nth-of-type(4n) & {
+      inset: -9% -8% auto auto;
+
+      + .side-picture {
+        inset: auto auto -6% -9%;
+      }
+    }
+  }
+}
+
+/* Panels that open over a page */
+@layer components {
+  .panel-head {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 64px;
+    margin-bottom: 8px;
+
+    h2 {
+      font-size: 34px;
+    }
+  }
+
+  .panel-close {
+    min-height: 46px;
+    font-weight: 500;
   }
 
   /* Choosing a type, over the whole screen */
@@ -471,778 +988,48 @@
     animation: panel-in 0.18s ease-out;
   }
 
-  .panel-head {
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 60px;
-    margin-bottom: 8px;
-
-    h2 {
-      font-size: 32px;
-    }
-  }
-
   .type-options {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0 18px;
+    gap: 0 40px;
 
-    @media (min-width: 700px) {
-      gap: 0 40px;
+    @variant mid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    @media (min-width: 1000px) {
+    @variant wide {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
   .type-option {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 0 10px;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 14px;
     align-items: center;
-    min-height: 84px;
+    min-height: 104px;
     border-top: 1px solid var(--color-border);
-    font: 800 34px/1.05 var(--font-heading);
+    font: 300 30px/1.1 var(--font-heading);
+    letter-spacing: -0.02em;
     text-align: left;
 
-    @media (min-width: 700px) {
-      grid-template-columns: 64px minmax(0, 1fr);
-      gap: 0 18px;
-      min-height: 132px;
-      font-size: 52px;
-    }
-
-    @media (min-width: 1000px) {
-      min-height: clamp(120px, 21dvh, 176px);
-      font-size: 60px;
+    @variant mid {
+      grid-template-columns: 130px minmax(0, 1fr);
+      min-height: 150px;
+      font-size: 36px;
     }
 
     &[aria-current],
     &:active {
-      color: var(--color-primary);
+      color: var(--color-hot);
     }
 
     small {
       display: block;
-      margin-top: 2px;
+      margin-top: 4px;
       color: var(--color-muted-foreground);
-      font: 400 17px/1.3 var(--font-body);
-    }
-  }
-
-  .type-pictures {
-    display: grid;
-    aspect-ratio: 1;
-    overflow: hidden;
-    border-radius: var(--radius);
-
-    &:has(> :nth-child(2)) {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    > span {
-      min-height: 0;
-    }
-  }
-
-  @keyframes panel-in {
-    from {
-      opacity: 0;
-      transform: translateY(-24px);
-    }
-  }
-
-  .contents-columns {
-    display: grid;
-    gap: 0 44px;
-    align-items: start;
-
-    @media (min-width: 700px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    @media (min-width: 1000px) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-
-  .contents-group {
-    margin-bottom: 20px;
-
-    h2 {
-      border-bottom: 2px solid var(--color-foreground);
-      font-size: 38px;
-    }
-
-    h2 button {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      min-height: 50px;
-      text-align: left;
-    }
-
-    h2 svg {
-      color: var(--color-muted-foreground);
-    }
-  }
-
-  .contents-row {
-    display: grid;
-    grid-template-columns: 32px minmax(0, 1fr) 10px auto;
-    gap: 10px;
-    align-items: center;
-    min-height: 44px;
-    padding: 4px 0;
-    border-bottom: 1px solid var(--color-border);
-
-    h3 {
-      font-family: var(--font-body);
-      font-size: 18px;
-      font-weight: 500;
-      line-height: 1.15;
+      font: 400 16px/1.3 var(--font-body);
       letter-spacing: 0;
     }
-
-    .big-red {
-      min-width: 52px;
-      font-size: 21px;
-      text-align: right;
-    }
-
-    .new-dot {
-      margin: 0;
-    }
-
-    &:active {
-      background-color: var(--color-secondary);
-    }
-
-    @media (hover: hover) {
-      &:hover h3 {
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
-    }
-  }
-
-  .contents-art {
-    width: 32px;
-    height: 32px;
-    overflow: hidden;
-    border-radius: var(--radius);
-  }
-
-  .recipe-grid {
-    display: grid;
-    gap: 22px 26px;
-
-    @media (min-width: 640px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    @media (min-width: 960px) {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
-    @variant kitchen {
-      gap: 16px 22px;
-    }
-  }
-
-  .recipe-card {
-    display: grid;
-    grid-template-columns: 76px minmax(0, 1fr);
-    grid-template-rows: auto auto 1fr;
-    gap: 0 14px;
-    align-content: start;
-
-    h3 {
-      font-size: 29px;
-      text-wrap: balance;
-
-      @variant kitchen {
-        font-size: 28px;
-      }
-    }
-
-    .big-red {
-      font-size: 25px;
-    }
-
-    &:active {
-      opacity: 0.6;
-    }
-
-    @media (hover: hover) {
-      &:hover h3 {
-        text-decoration: underline;
-        text-decoration-thickness: 3px;
-        text-underline-offset: 4px;
-      }
-    }
-  }
-
-  .recipe-card-art {
-    grid-row: 1 / 4;
-    width: 76px;
-    height: 76px;
-    margin-top: 3px;
-    overflow: hidden;
-    border-radius: var(--radius);
-  }
-
-  .recipe-card-time {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 3px 12px;
-    align-items: center;
-    margin-top: 3px;
-  }
-
-  .recipe-card-main {
-    margin-top: 3px;
-    color: var(--color-muted-foreground);
-    font-size: 16px;
-    line-height: 1.3;
-  }
-
-  .no-match {
-    padding: 40px 0 60px;
-    font-size: 20px;
-  }
-
-  .saved-note {
-    margin: 14px 0;
-    color: var(--color-muted-foreground);
-    font-size: 16px;
-  }
-}
-
-/* Recipe page */
-@layer components {
-  .recipe-page {
-    padding-top: 14px;
-    padding-bottom: 40px;
-
-    @variant kitchen {
-      padding-top: 4px;
-    }
-  }
-
-  .recipe-nav {
-    display: flex;
-    justify-content: space-between;
-    gap: 24px;
-  }
-
-  .recipe-nav-left {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 24px;
-  }
-
-  /* On a phone the way back gets its own line, because recipe names can be long */
-  @media (max-width: 599px) {
-    .recipe-nav {
-      flex-wrap: wrap;
-      row-gap: 0;
-    }
-
-    .recipe-nav-left {
-      display: contents;
-    }
-
-    .back-to-recipe {
-      order: 1;
-      width: 100%;
-      text-align: left;
-    }
-  }
-
-  .recipe-nav-right,
-  .photo-button {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 24px;
-    align-items: center;
-    justify-content: flex-end;
-  }
-
-  .photo-button {
-    gap: 0 14px;
-
-    label {
-      cursor: pointer;
-
-      &:has(:focus-visible) {
-        outline: 3px solid var(--color-ring);
-        outline-offset: 3px;
-      }
-
-      &[aria-disabled="true"] {
-        color: var(--color-muted-foreground);
-        text-decoration: none;
-      }
-    }
-  }
-
-  .recipe-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    padding-top: 12px;
-
-    @variant kitchen {
-      gap: 0;
-      padding-top: 0;
-    }
-
-    h1 {
-      font-size: clamp(54px, 9vw, 112px);
-      line-height: 0.86;
-      text-wrap: balance;
-
-      @variant kitchen {
-        font-size: clamp(50px, 6vw, 72px);
-      }
-    }
-  }
-
-  .recipe-head-text {
-    @variant kitchen {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0 30px;
-      align-items: end;
-
-      &:has(.eat-open) {
-        grid-template-columns: minmax(0, 1fr) auto auto;
-        column-gap: 14px;
-      }
-    }
-  }
-
-  .recipe-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 28px;
-    margin: 16px 0 18px;
-    color: var(--color-muted-foreground);
-    font-size: 18px;
-
-    @variant kitchen {
-      grid-row: 2;
-      margin: 8px 0 14px;
-    }
-  }
-
-  .new-switch-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 12px;
-    align-items: center;
-    /* Tall enough to tap without pushing the other facts apart */
-    margin-block: -9px;
-  }
-
-  .new-switch {
-    display: inline-flex;
-    gap: 10px;
-    align-items: center;
-    min-height: 44px;
-
-    &[aria-checked="true"] {
-      color: var(--color-foreground);
-      font-weight: 700;
-    }
-  }
-
-  .new-switch-track {
-    position: relative;
-    flex: none;
-    width: 48px;
-    height: 28px;
-    border: 2px solid var(--color-muted-foreground);
-    border-radius: 14px;
-    transition: background-color 0.15s;
-
-    &::after {
-      content: "";
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background-color: var(--color-muted-foreground);
-      transition: transform 0.15s;
-    }
-
-    [aria-checked="true"] > & {
-      border-color: var(--color-foreground);
-      background-color: var(--color-new);
-
-      &::after {
-        background-color: var(--color-foreground);
-        transform: translateX(20px);
-      }
-    }
-  }
-
-  .new-switch-note:not(:empty) {
-    color: var(--color-foreground);
-  }
-
-  .start-cooking {
-    @variant kitchen {
-      grid-row: 1 / 3;
-      grid-column: 2;
-      align-self: center;
-      min-height: 68px;
-      padding: 0 34px;
-      font-size: 22px;
-    }
-  }
-
-  /* Beside Start cooking, on recipes with a dinner plan */
-  .eat-open {
-    display: inline-flex;
-    gap: 6px;
-    align-items: center;
-    min-height: 56px;
-    margin-left: 8px;
-    padding: 0 10px 0 12px;
-    border: 2px solid var(--color-foreground);
-    border-radius: var(--radius);
-    font-size: 17px;
-    vertical-align: top;
-
-    @media (min-width: 386px) {
-      gap: 10px;
-      margin-left: 10px;
-      padding: 0 14px 0 16px;
-      font-size: 18px;
-    }
-
-    @variant kitchen {
-      grid-row: 1 / 3;
-      grid-column: 3;
-      align-self: center;
-      min-height: 68px;
-      margin-left: 0;
-      padding: 0 18px 0 20px;
-      font-size: 20px;
-    }
-
-    /* Keeps its width as the time changes, so the page never moves under a finger */
-    > span {
-      min-width: 6.7em;
-      line-height: 1.15;
-      text-align: left;
-    }
-
-    small {
-      display: block;
-      font-size: 15px;
-    }
-
-    svg {
-      flex: none;
-      stroke-width: 3;
-      transition: transform 0.2s;
-    }
-
-    &[aria-expanded="true"] {
-      background-color: var(--color-foreground);
-      color: var(--color-background);
-
-      svg {
-        transform: rotate(180deg);
-      }
-    }
-  }
-
-  /* Leaves room for both buttons on a narrow phone */
-  .start-cooking:has(+ .eat-open) {
-    @media (max-width: 699px) {
-      padding: 0 20px;
-    }
-
-    @media (max-width: 385px) {
-      padding: 0 13px;
-      font-size: 17px;
-    }
-  }
-
-  .eat-panel {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px 48px;
-    margin-top: 16px;
-    padding: 18px 16px 14px;
-    border: 2px solid var(--color-foreground);
-    border-radius: var(--radius);
-    animation: panel-in 0.2s ease-out;
-
-    @media (min-width: 700px) {
-      grid-template-columns: 330px minmax(0, 1fr);
-      padding-inline: 20px;
-    }
-
-    @variant kitchen {
-      grid-column: 1 / -1;
-      margin: 0 0 16px;
-    }
-
-    h2 {
-      padding-right: 70px;
-      font-size: 28px;
-
-      @media (min-width: 700px) {
-        padding-right: 0;
-      }
-    }
-
-    h3 {
-      font-size: 24px;
-    }
-
-    .big-red {
-      margin: 8px 0 12px;
-      font-size: 72px;
-
-      small {
-        font-size: 28px;
-      }
-    }
-  }
-
-  .eat-close {
-    position: absolute;
-    top: 4px;
-    right: 16px;
-  }
-
-  .eat-steps {
-    display: grid;
-    gap: 10px;
-    max-width: 420px;
-
-    @media (min-width: 386px) {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
-  .eat-step {
-    display: grid;
-    grid-template-columns: 64px minmax(0, 1fr) 64px;
-    align-items: center;
-    font-size: 17px;
-    font-weight: 700;
-    text-align: center;
-
-    @media (min-width: 386px) {
-      grid-template-columns: 50px minmax(0, 1fr) 50px;
-    }
-
-    button {
-      height: 52px;
-      border: 2px solid var(--color-foreground);
-      border-radius: var(--radius);
-      font-size: 28px;
-      line-height: 1;
-
-      &:active {
-        background-color: var(--color-foreground);
-        color: var(--color-background);
-      }
-    }
-  }
-
-  .plan-row {
-    display: grid;
-    grid-template-columns: 5.2em minmax(0, 1fr);
-    gap: 14px;
-    padding: 9px 0;
-    border-bottom: 1px solid var(--color-border);
-    font-size: 18px;
-    line-height: 1.3;
-
-    @media (min-width: 700px) {
-      grid-template-columns: 7.6em minmax(0, 1fr);
-    }
-
-    dt {
-      font-weight: 700;
-    }
-  }
-
-  .eat-late {
-    margin-top: 10px;
-    padding: 12px 16px 4px;
-    border-radius: var(--radius);
-    background-color: var(--color-secondary);
-    font-size: 18px;
-  }
-
-  .recipe-strip {
-    height: 26px;
-    overflow: hidden;
-    border-radius: var(--radius);
-
-    @variant kitchen {
-      height: 14px;
-    }
-
-    /* A photo keeps a natural shape. On a phone it fills the width. */
-    &:has(img) {
-      height: auto;
-      aspect-ratio: 4 / 3;
-    }
-  }
-
-  /* On anything wider, a square photo sits beside the title */
-  .recipe-head:has(.recipe-strip img) {
-    @media (min-width: 600px) {
-      grid-template-columns: 220px minmax(0, 1fr);
-      gap: 28px;
-      align-items: center;
-      margin-bottom: 8px;
-
-      .recipe-strip {
-        order: -1;
-        aspect-ratio: 1;
-      }
-    }
-
-    @variant kitchen {
-      grid-template-columns: 200px minmax(0, 1fr);
-    }
-  }
-
-  .recipe-columns {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
-    margin-top: 32px;
-
-    @media (min-width: 900px) {
-      grid-template-columns: minmax(0, 360px) minmax(0, 1fr);
-      gap: 64px;
-    }
-
-    @variant kitchen {
-      grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
-      gap: 44px;
-      margin-top: 8px;
-    }
-  }
-
-  /* Stays in view while the steps scroll, and scrolls on its own when it is taller */
-  .recipe-ingredients {
-    position: relative;
-
-    @media (min-width: 900px) {
-      position: sticky;
-      top: env(safe-area-inset-top);
-      align-self: start;
-      max-height: calc(100dvh - env(safe-area-inset-top) - var(--timer-bar-height, 0px));
-      padding: 10px 4px 24px 0;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-  }
-
-  .recipe-columns > :last-child {
-    @media (min-width: 900px) {
-      padding-top: 10px;
-    }
-  }
-
-  .recipe-section {
-    margin-bottom: 36px;
-
-    @variant kitchen {
-      margin-bottom: 24px;
-    }
-
-    h2 {
-      padding-bottom: 10px;
-      border-bottom: 2px solid var(--color-foreground);
-      font-size: 36px;
-
-      @variant kitchen {
-        padding-bottom: 7px;
-        font-size: 32px;
-      }
-    }
-  }
-
-  .ingredient {
-    cursor: pointer;
-    display: grid;
-    grid-template-columns: 30px 96px minmax(0, 1fr);
-    gap: 10px;
-    padding: 9px 0;
-    border-bottom: 1px solid var(--color-border);
-
-    @variant kitchen {
-      grid-template-columns: 32px 92px minmax(0, 1fr);
-      padding: 10px 0;
-      font-size: 18px;
-    }
-  }
-
-  /* Changes how much a recipe makes */
-  .batch {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 10px;
-    align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--color-border);
-    font-size: 20px;
-
-    > b {
-      min-width: 92px;
-      text-align: center;
-    }
-
-    > button:not(.batch-reset) {
-      width: 48px;
-      height: 48px;
-      border: 2px solid var(--color-foreground);
-      border-radius: var(--radius);
-      font-size: 28px;
-      line-height: 1;
-
-      &:disabled {
-        opacity: 0.35;
-      }
-    }
-  }
-
-  /* Sits level with the first ingredients heading */
-  .shopping-open {
-    position: absolute;
-    top: -6px;
-    right: 0;
-
-    @media (min-width: 900px) {
-      top: 4px;
-      right: 4px;
-    }
-  }
-
-  /* So a long heading never runs under it */
-  .shopping-open + .recipe-section h2 {
-    padding-right: 124px;
   }
 
   .shopping-shade {
@@ -1262,8 +1049,7 @@
     width: min(600px, calc(100vw - 24px));
     max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     border-radius: var(--radius);
-    background-color: var(--color-background);
-    font-size: 18px;
+    background-color: var(--color-card);
     transform: translate(-50%, -50%);
   }
 
@@ -1272,11 +1058,14 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0 20px;
     align-items: center;
-    padding: 14px 24px 4px;
-    border-bottom: 2px solid var(--color-foreground);
+    padding: 18px 24px 8px;
 
     h2 {
-      font-size: 32px;
+      font-size: 28px;
+    }
+
+    p {
+      color: var(--color-muted-foreground);
     }
 
     .text-link {
@@ -1290,8 +1079,8 @@
     overscroll-behavior: contain;
 
     h3 {
-      margin-top: 18px;
-      font-size: 24px;
+      margin: 16px 0 6px;
+      font-size: 19px;
     }
   }
 
@@ -1299,18 +1088,34 @@
     display: flex;
     gap: 14px;
     align-items: center;
-    min-height: 50px;
-    border-bottom: 1px solid var(--color-border);
+    min-height: 48px;
+    border-top: 1px solid var(--color-border);
     cursor: pointer;
 
-    .tick {
-      box-shadow: inset 0 0 0 2px var(--color-muted-foreground);
+    b {
+      font-weight: 600;
     }
 
     /* Left off the list */
     &:has(input:not(:checked)) > span {
-      opacity: 0.62;
+      opacity: 0.55;
       text-decoration: line-through;
+    }
+  }
+
+  .tick {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid var(--color-muted-foreground);
+    border-radius: 50%;
+    appearance: none;
+    cursor: pointer;
+
+    &:checked {
+      border-color: oklch(0.196 0 0);
+      background: oklch(0.196 0 0)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='1.8'%3E%3Cpath d='M4.5 9.5l3 2.8L13.5 6'/%3E%3C/svg%3E");
     }
   }
 
@@ -1318,13 +1123,13 @@
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
-    gap: 0 12px;
-    padding: 12px 24px 20px;
-    border-top: 2px solid var(--color-foreground);
+    gap: 0 8px;
+    padding: 14px 24px 22px;
+    border-top: 1px solid var(--color-border);
 
     p {
       grid-column: 1 / -1;
-      font-weight: 700;
+      font-weight: 500;
 
       &:not(:empty) {
         margin-bottom: 10px;
@@ -1333,102 +1138,828 @@
 
     button {
       grid-row: 2;
-      min-height: 60px;
       padding: 0 10px;
     }
   }
 
   .shopping-copy {
-    border: 2px solid var(--color-foreground);
+    min-height: 58px;
+    border: 1px solid var(--color-foreground);
     border-radius: var(--radius);
-    font-size: 19px;
-    font-weight: 700;
-
-    &:active {
-      background-color: var(--color-secondary);
-    }
+    font-size: 18.5px;
+    font-weight: 500;
 
     &:disabled {
       opacity: 0.4;
     }
   }
+}
 
-  /* A recipe often cooked with this one */
-  .partner {
+/* Recipe page. One set of parts, and each look places them on its own grid. */
+@layer components {
+  .recipe-page {
     display: grid;
-    grid-template-columns: 56px minmax(0, 1fr);
-    gap: 14px;
-    align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--color-border);
+    grid-template-columns: minmax(0, 1fr);
 
-    b {
-      display: block;
-      line-height: 1.25;
-    }
+    @variant day {
+      grid-template-areas: "nav" "pictures" "head" "plan" "ingredients" "tools" "method";
+      background-color: var(--color-stone);
 
-    .big-red {
-      font-size: 22px;
-    }
-
-    &:active {
-      opacity: 0.6;
-    }
-
-    @media (hover: hover) {
-      &:hover b {
-        text-decoration: underline;
-        text-underline-offset: 4px;
+      /* The title reaches a little past the ingredients under it */
+      @variant mid {
+        grid-template-areas:
+          "nav nav pictures"
+          "head head pictures"
+          "plan plan plan"
+          "ingredients tools tools"
+          "ingredients method method";
+        grid-template-rows: auto auto auto auto 1fr;
+        grid-template-columns: minmax(0, 42%) minmax(0, 8%) minmax(0, 1fr);
+        min-height: 100%;
       }
     }
 
-    /* The column scrolls, which would cut off an outline outside it */
-    &:focus-visible {
-      outline-offset: -3px;
+    @variant night {
+      grid-template-areas: "nav" "pictures" "head" "tools" "plan" "ingredients" "method";
+      padding: 6px var(--edge-right) 60px var(--edge-left);
+
+      @variant mid {
+        grid-template-areas: "nav tools" "pictures head" "plan plan" "ingredients method";
+        grid-template-rows: auto auto auto 1fr;
+        grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+        column-gap: 34px;
+      }
+
+      @variant wide {
+        column-gap: 54px;
+      }
     }
   }
 
-  .partner-art {
-    width: 56px;
-    height: 56px;
-    overflow: hidden;
-    border-radius: var(--radius);
+  .recipe-nav {
+    grid-area: nav;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+
+    @variant day {
+      padding: 10px var(--edge-right) 0 var(--edge-left);
+    }
   }
 
-  /* A round checkbox. Ingredients fill it with their own colour. */
-  .tick {
+  .recipe-head {
+    grid-area: head;
+    display: flex;
+    flex-direction: column;
+
+    /* A photo has no room of its own around it, as a drawing does */
+    @media (max-width: 699px) {
+      .recipe-page:has(.recipe-pictures .photo) & {
+        padding-top: 18px;
+      }
+    }
+
+    h1 {
+      margin-bottom: 18px;
+      font-size: clamp(42px, 5.9vw, 72px);
+      line-height: 0.98;
+      letter-spacing: -0.045em;
+    }
+
+    @variant day {
+      padding: 4px var(--edge-right) 24px var(--edge-left);
+
+      @variant mid {
+        min-height: 364px;
+        padding-right: 0;
+        padding-bottom: 34px;
+
+        h1 {
+          margin: auto 0 22px;
+          padding-top: 10px;
+        }
+      }
+    }
+
+    @variant night {
+      align-items: center;
+      padding-bottom: 20px;
+      text-align: center;
+
+      h1 {
+        font-size: clamp(44px, 6.2vw, 78px);
+        letter-spacing: -0.04em;
+      }
+
+      @variant mid {
+        align-items: flex-start;
+        align-self: center;
+        padding-bottom: 0;
+        text-align: left;
+      }
+    }
+  }
+
+  .recipe-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 30px;
+    margin-bottom: 24px;
+    font-size: 16.5px;
+    line-height: 1.35;
+
+    > div {
+      max-width: 15em;
+    }
+
+    dt {
+      color: var(--color-stone-text);
+      font-size: 15px;
+    }
+
+    dd {
+      font-weight: 500;
+    }
+
+    /* A few short sentences instead of columns */
+    @variant night {
+      display: block;
+      max-width: 32em;
+      color: var(--color-muted-foreground);
+      font-size: 17.5px;
+      line-height: 1.55;
+
+      > div {
+        display: inline;
+
+        &:first-child {
+          display: block;
+          max-width: none;
+          color: var(--color-foreground);
+        }
+
+        &:nth-child(n + 2)::after {
+          content: ". ";
+        }
+      }
+
+      dt,
+      dd {
+        display: inline;
+        color: inherit;
+        font-size: inherit;
+      }
+
+      > div:not(:first-child) dd {
+        font-weight: 400;
+      }
+
+      > div:first-child dt {
+        @apply sr-only;
+      }
+    }
+  }
+
+  .recipe-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+
+    @media (max-width: 699px) {
+      > * {
+        flex: 1;
+        padding: 0 12px;
+      }
+    }
+  }
+
+  .eat-open {
+    display: inline-flex;
+    gap: 9px;
+    align-items: center;
+    justify-content: center;
+    min-height: 58px;
+    padding: 0 20px;
+    border: 1px solid var(--color-foreground);
+    border-radius: var(--radius);
+    white-space: nowrap;
+
+    @variant night {
+      border-color: var(--color-muted-foreground);
+    }
+
+    /* Keeps its width as the time changes, so the page never moves under a finger */
+    > span {
+      min-width: 7.4em;
+      line-height: 1.2;
+    }
+
+    b {
+      font-weight: 600;
+    }
+
+    small {
+      display: block;
+      font-size: 14px;
+    }
+
+    svg {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      stroke-width: 1.6;
+      transition: transform 0.2s;
+    }
+
+    &[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  .recipe-pictures {
+    grid-area: pictures;
+    position: relative;
+
+    @variant day {
+      height: 290px;
+      overflow: hidden;
+
+      @variant mid {
+        height: auto;
+        min-height: 420px;
+      }
+
+      > .drawing,
+      > .picture-mix {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 340px;
+        transform: translate(-50%, -50%);
+
+        @variant mid {
+          left: 53%;
+          width: min(540px, 116%);
+        }
+      }
+
+      > .photo {
+        position: absolute;
+        inset: 0;
+      }
+
+      &:has(.photo) .side-picture {
+        display: none;
+      }
+    }
+
+    @variant night {
+      width: min(300px, 100%);
+      margin: -6px auto 0;
+
+      @variant mid {
+        width: 100%;
+        margin: 0;
+      }
+
+      > .photo {
+        height: auto;
+        aspect-ratio: 1;
+        border-radius: var(--radius);
+      }
+    }
+
+    .side-picture {
+      inset: 14px auto auto -14px;
+      width: 78px;
+
+      + .side-picture {
+        inset: auto -10px 20px auto;
+      }
+
+      &:nth-child(3) {
+        display: none;
+      }
+
+      @variant mid {
+        inset: -18px -26px auto auto;
+        width: 84px;
+
+        + .side-picture {
+          inset: auto -18px 28px auto;
+        }
+      }
+
+      @variant wide {
+        width: 112px;
+
+        &:nth-child(3) {
+          display: block;
+          inset: auto auto -34px -14px;
+        }
+      }
+    }
+  }
+
+  .recipe-tools {
+    grid-area: tools;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    align-items: center;
+
+    @variant wide {
+      column-gap: 24px;
+    }
+
+    @variant day {
+      padding: 16px var(--edge-right) 0 var(--edge-left);
+      background-color: var(--color-background);
+
+      @variant mid {
+        padding: 22px var(--edge-right) 0 28px;
+      }
+
+      @variant wide {
+        padding-left: 40px;
+      }
+
+      /* The switch, or its label when nothing can be saved */
+      > :first-child {
+        flex: 1 0 auto;
+      }
+
+      @media (max-width: 999px) {
+        > :first-child {
+          flex-basis: 100%;
+        }
+      }
+    }
+
+    @variant night {
+      justify-content: center;
+      padding-bottom: 20px;
+
+      @variant mid {
+        justify-content: flex-end;
+        padding-bottom: 0;
+      }
+
+      @media (min-width: 700px) and (max-width: 999px) {
+        svg {
+          display: none;
+        }
+      }
+    }
+  }
+
+  .photo-button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    span:not(:empty) {
+      margin-right: 14px;
+    }
+
+    label {
+      cursor: pointer;
+
+      &:has(:focus-visible) {
+        outline: 2px solid var(--color-ring);
+        outline-offset: 3px;
+      }
+    }
+  }
+
+  .new-switch-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    align-items: center;
+  }
+
+  .new-switch {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    min-height: 46px;
+    font-weight: 500;
+  }
+
+  .new-switch-track {
+    position: relative;
     flex: none;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 1.5px oklch(0 0 0 / 20%);
-    appearance: none;
+    width: 42px;
+    height: 24px;
+    border-radius: 12px;
+    background-color: oklch(0.789 0.01 87);
+    transition: background-color 0.15s;
+
+    @variant night {
+      background-color: var(--color-input);
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: oklch(1 0 0);
+      transition: transform 0.15s;
+    }
+
+    [aria-checked="true"] > & {
+      background-color: var(--color-foreground);
+
+      @variant night {
+        background-color: var(--color-hot);
+      }
+
+      &::after {
+        transform: translateX(18px);
+      }
+    }
+  }
+
+  .eat-panel {
+    grid-area: plan;
+    position: relative;
+    display: grid;
+    gap: 18px 48px;
+    margin: 0 var(--edge-right) 30px var(--edge-left);
+    padding: 20px 18px;
+    border-radius: var(--radius);
+    background-color: var(--color-card);
+    animation: panel-in 0.2s ease-out;
+
+    @variant mid {
+      grid-template-columns: 330px minmax(0, 1fr);
+      padding: 24px 26px;
+    }
+
+    @variant night {
+      margin: 6px 0 30px;
+    }
+
+    h2,
+    h3 {
+      font-size: 20px;
+      letter-spacing: -0.015em;
+    }
+
+    h2 {
+      padding-right: 70px;
+
+      @variant mid {
+        padding-right: 0;
+      }
+    }
+
+    h3 {
+      margin-bottom: 8px;
+    }
+
+    .figure {
+      margin: 10px 0 14px;
+      color: var(--color-foreground);
+      font-size: 58px;
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.045em;
+
+      @variant night {
+        font-weight: 300;
+      }
+
+      small {
+        font-size: 22px;
+        letter-spacing: 0;
+      }
+    }
+  }
+
+  .eat-close {
+    position: absolute;
+    top: 10px;
+    right: 24px;
+  }
+
+  .eat-steps {
+    display: grid;
+    gap: 10px 18px;
+    max-width: 420px;
+
+    @media (min-width: 386px) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .eat-step {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .eat-step,
+  .batch {
+    button:not(.batch-reset) {
+      width: 46px;
+      height: 50px;
+      border-radius: var(--radius);
+      background-color: var(--color-foreground);
+      color: var(--color-background);
+      font-size: 25px;
+      line-height: 1;
+
+      &:active {
+        opacity: 0.75;
+      }
+
+      &:disabled {
+        opacity: 0.3;
+      }
+    }
+  }
+
+  .plan-row {
+    display: grid;
+    grid-template-columns: 5.4em minmax(0, 1fr);
+    gap: 14px;
+    padding: 10px 0;
+    border-top: 1px solid var(--color-border);
+    line-height: 1.35;
+
+    @variant mid {
+      grid-template-columns: 8.4em minmax(0, 1fr);
+    }
+
+    dt {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .eat-late {
+    margin-top: 10px;
+    padding: 12px 16px 4px;
+    border-radius: var(--radius);
+    background-color: var(--color-secondary);
+  }
+
+  /* Stays in view while the steps scroll, and scrolls on its own when it is taller */
+  .recipe-ingredients {
+    grid-area: ingredients;
+
+    @variant day {
+      padding: 8px var(--edge-right) 10px var(--edge-left);
+    }
+
+    @variant mid {
+      position: sticky;
+      top: 0;
+      align-self: start;
+      max-height: calc(100dvh - env(safe-area-inset-top) - var(--timer-bar-height, 0px));
+      padding-top: 26px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+    }
+
+    @variant day {
+      @variant mid {
+        padding-right: 26px;
+      }
+    }
+
+    /* Every heading after the first is a smaller one */
+    .recipe-section:not(:first-child) h2 {
+      margin-bottom: 10px;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+
+      @variant night {
+        margin-bottom: 8px;
+        font-size: 21px;
+        font-weight: 400;
+      }
+    }
+
+    .info-row,
+    .batch {
+      border-color: var(--color-stone-line);
+    }
+
+    /* The column is narrow, so the words go under their label */
+    .info-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+
+      dd {
+        grid-column: 1;
+      }
+
+      .figure {
+        grid-row: 1 / 3;
+        grid-column: 2;
+      }
+    }
+  }
+
+  .recipe-method {
+    grid-area: method;
+
+    @variant day {
+      min-height: 60dvh;
+      padding: 18px var(--edge-right) 60px var(--edge-left);
+      background-color: var(--color-background);
+
+      @variant mid {
+        padding-left: 28px;
+      }
+
+      @variant wide {
+        padding-left: 40px;
+      }
+    }
+
+    @variant night {
+      @variant mid {
+        padding-top: 26px;
+      }
+    }
+  }
+
+  .recipe-section {
+    margin-bottom: 34px;
+
+    h2 {
+      margin-bottom: 16px;
+      font-size: 27px;
+
+      @variant night {
+        margin-bottom: 14px;
+        font-size: 31px;
+      }
+    }
+  }
+
+  .ingredient {
     cursor: pointer;
 
-    @variant kitchen {
-      width: 30px;
-      height: 30px;
+    b {
+      font-weight: 600;
     }
 
-    &:checked {
-      background: var(--color-foreground)
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='2.2'%3E%3Cpath d='M4.5 9.5l3 2.8L13.5 6'/%3E%3C/svg%3E") !important;
+    &:has(:focus-visible) {
+      outline: 2px solid var(--color-ring);
+      outline-offset: 2px;
+    }
+
+    &:has(:checked) {
+      opacity: 0.4;
+
+      > span:last-child {
+        text-decoration: line-through;
+      }
+    }
+
+    @variant day {
+      display: block;
+      font-size: 15px;
+      line-height: 1.24;
+      text-align: center;
+
+      .ingredient-picture {
+        width: 86%;
+        margin: 0 auto 4px;
+      }
+
+      b {
+        display: block;
+        font-size: 16.5px;
+      }
+
+      > span:last-child {
+        color: var(--color-stone-text);
+        overflow-wrap: break-word;
+      }
+    }
+
+    @variant night {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr);
+      gap: 12px;
+      min-height: 45px;
+      padding: 10px 0;
+      border-top: 1px solid var(--color-border);
+      line-height: 1.35;
+
+      b {
+        font-weight: 500;
+      }
     }
   }
 
-  /* Faded, but still dark enough to read back */
-  .ingredient:has(:checked) > :not(input),
-  .step:has(:checked) .step-body > p {
-    opacity: 0.62;
-    text-decoration: line-through;
+  .recipe-ingredients ul:has(.ingredient) {
+    @variant day {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px 8px;
+
+      @media (min-width: 700px) and (max-width: 999px) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  }
+
+  .ingredient-long {
+    @variant day {
+      grid-column: 1 / -1;
+
+      .ingredient {
+        display: grid;
+        grid-template-columns: 76px minmax(0, 1fr);
+        gap: 0 12px;
+        text-align: left;
+
+        > .day-only {
+          grid-row: 1 / 3;
+        }
+
+        .ingredient-picture {
+          width: 100%;
+          margin: 0;
+        }
+
+        b {
+          align-self: end;
+        }
+      }
+    }
+  }
+
+  /* Changes how much a recipe makes */
+  .batch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    margin-bottom: 18px;
+
+    > b {
+      min-width: 88px;
+      font-weight: 600;
+      text-align: center;
+    }
+  }
+
+  .step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 10px;
+    padding: 19px 0;
+    border-top: 1px solid var(--color-border);
+
+    @variant night {
+      grid-template-columns: 52px minmax(0, 1fr);
+      gap: 8px;
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--color-ring);
+    }
+
+    /* Faded, but still dark enough to read back */
+    &:has(:checked) .step-body {
+      opacity: 0.45;
+    }
   }
 
   .step-tick {
     cursor: pointer;
+    color: var(--color-muted-foreground);
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
 
-    .tick {
-      display: block;
-      box-shadow: inset 0 0 0 2px var(--color-muted-foreground);
+    @variant night {
+      font: 300 32px/1 var(--font-heading);
+    }
+
+    svg {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      color: var(--color-hot);
+      stroke-width: 2;
     }
 
     &::after {
@@ -1438,155 +1969,139 @@
     }
   }
 
-  .step {
-    position: relative;
-    display: grid;
-    grid-template-columns: 30px minmax(0, 1fr) fit-content(8.5em);
-    gap: 4px 14px;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--color-border);
-
-    @media (min-width: 900px) {
-      grid-template-columns: 30px 120px minmax(0, 1fr) fit-content(8.5em);
-    }
-
-    @variant kitchen {
-      grid-template-columns: 36px 104px minmax(0, 1fr) fit-content(8.5em);
-      padding: 17px 0;
-      font-size: 20px;
-      line-height: 1.4;
-    }
+  .step-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    align-items: center;
+    margin-bottom: 3px;
 
     h3 {
-      grid-column: 2;
-      margin-bottom: 4px;
-      font-size: 30px;
-      line-height: 1;
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.35;
+      letter-spacing: -0.01em;
 
-      @variant kitchen {
-        font-size: 32px;
+      @variant night {
+        font-size: 25px;
+        font-weight: 400;
       }
-    }
-  }
-
-  .step-body {
-    grid-column: 2;
-
-    @media (min-width: 900px) {
-      grid-column: 3;
-    }
-
-    > p {
-      max-width: 60ch;
-    }
-  }
-
-  .step-unnamed .step-body {
-    grid-column: 2;
-
-    @media (min-width: 900px) {
-      grid-column: 2 / 4;
     }
   }
 
   .step-time {
-    grid-row: 1 / 3;
-    grid-column: 3;
-    text-align: right;
-
-    @media (min-width: 900px) {
-      grid-row: 1;
-      grid-column: 4;
-    }
-
-    .big-red {
-      font-size: 30px;
-      text-wrap: balance;
-
-      @variant kitchen {
-        font-size: 32px;
-      }
-    }
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    align-items: center;
+    justify-content: flex-end;
+    margin-left: auto;
 
     /* Above the label that covers the row, so starting a timer never ticks the step */
-    button {
+    .tool {
       position: relative;
       z-index: 1;
+      margin-block: -10px;
+      color: var(--color-muted-foreground);
       font-size: 16px;
+      font-weight: 400;
 
-      @variant kitchen {
-        min-height: 48px;
-        padding-left: 20px;
-        font-size: 18px;
+      svg {
+        width: 18px;
+        height: 18px;
       }
     }
   }
 
   .step-uses {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 18px;
-    margin-top: 8px;
-    font-size: 16px;
-
-    @variant kitchen {
-      font-size: 18px;
-    }
+    margin-top: 7px;
+    color: var(--color-muted-foreground);
+    font-size: 16.5px;
 
     li {
-      display: flex;
-      gap: 7px;
-      align-items: baseline;
+      display: inline;
+
+      &:not(:last-child)::after {
+        content: ", ";
+      }
     }
 
     b {
-      flex: none;
+      color: var(--color-foreground);
+      font-weight: 500;
     }
-  }
-
-  .use-dot {
-    flex: none;
-    align-self: flex-start;
-    width: 15px;
-    height: 15px;
-    margin-top: 0.3em;
-    border-radius: 50%;
-    box-shadow: inset 0 0 0 1px oklch(0 0 0 / 20%);
   }
 
   .info-row {
     display: grid;
-    grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr) auto;
-    gap: 4px 14px;
-    padding: 9px 0;
-    border-bottom: 1px solid var(--color-border);
-
-    @variant kitchen {
-      font-size: 18px;
-    }
+    grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto;
+    gap: 2px 16px;
+    padding: 11px 0;
+    border-top: 1px solid var(--color-border);
+    line-height: 1.45;
 
     dt {
-      font-weight: 700;
+      font-weight: 600;
+
+      @variant night {
+        font-weight: 500;
+      }
+    }
+
+    .figure {
+      text-align: right;
+    }
+
+    @variant night {
+      dd:not(.figure) {
+        color: var(--color-muted-foreground);
+      }
     }
 
     /* On a phone the words sit under their label, so the columns are not squashed */
-    @media (max-width: 599px) {
+    @media (max-width: 699px) {
       grid-template-columns: minmax(0, 1fr) auto;
 
       dd {
         grid-column: 1;
       }
 
-      .big-red {
+      .figure {
         grid-row: 1 / 3;
         grid-column: 2;
       }
     }
+  }
 
-    .big-red {
-      font-size: 24px;
-      line-height: 1.1;
-      text-align: right;
+  /* A recipe often cooked with this one */
+  .partner {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    padding: 6px 0;
+    border-top: 1px solid var(--color-stone-line);
+    outline-offset: -3px;
+
+    b {
+      display: block;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .figure {
+      color: var(--color-stone-text);
+      font-size: 16px;
+      font-weight: 400;
+    }
+
+    &:active {
+      opacity: 0.6;
+    }
+
+    .photo {
+      aspect-ratio: 1;
+      border-radius: var(--radius);
     }
   }
 }
@@ -1600,18 +2115,21 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 6px 34px;
-    padding: 8px 16px max(8px, env(safe-area-inset-bottom));
+    gap: 4px 34px;
+    padding: 6px 16px max(6px, env(safe-area-inset-bottom));
     background-color: var(--color-foreground);
     color: var(--color-background);
 
-    /* The large buttons are below it there */
-    .cook & {
-      padding-bottom: 8px;
+    @variant night {
+      border-top: 1px solid var(--color-border);
+      background-color: var(--color-card);
+      color: var(--color-foreground);
     }
 
-    @variant kitchen {
-      font-size: 18px;
+    /* The large buttons are below it there */
+    .cook & {
+      position: static;
+      padding-bottom: 6px;
     }
   }
 
@@ -1620,7 +2138,7 @@
     gap: 14px;
     align-items: center;
 
-    @media (max-width: 599px) {
+    @media (max-width: 699px) {
       width: 100%;
 
       > span {
@@ -1630,8 +2148,14 @@
 
     strong {
       flex: none;
-      font: 800 32px/1 var(--font-heading);
+      font-size: 24px;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+
+      @variant night {
+        color: var(--color-hot);
+      }
     }
 
     button {
@@ -1643,53 +2167,62 @@
 /* Cooking screen */
 @layer components {
   .cook {
+    position: relative;
     display: flex;
     flex-direction: column;
     height: calc(100dvh - env(safe-area-inset-top));
-    padding-right: env(safe-area-inset-right);
-    padding-left: env(safe-area-inset-left);
+
+    /* The step's ingredients, or the dish, fill the right side from top to bottom */
+    @variant day {
+      @variant wide {
+        --edge-right: 44px;
+        padding-right: 42%;
+      }
+    }
   }
 
-  .cook-nav {
+  .cook-top {
     display: flex;
+    gap: 14px;
     align-items: center;
-    border-bottom: 2px solid var(--color-foreground);
+    justify-content: space-between;
+    padding: 10px var(--edge-right) 0 var(--edge-left);
+
+    > span {
+      flex: none;
+      color: var(--color-muted-foreground);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  /* A mark for each step. Tapping one goes there. */
+  .cook-progress {
+    display: flex;
+    gap: 4px;
+    padding: 0 var(--edge-right) 0 var(--edge-left);
 
     button {
-      flex: none;
-      min-height: 56px;
-      padding: 0 13px;
-      border-bottom: 5px solid transparent;
-      outline-offset: -3px;
-      color: var(--color-muted-foreground);
+      flex: 1;
+      display: flex;
+      align-items: center;
+      height: 34px;
 
-      @variant kitchen {
-        min-height: 60px;
-        font-size: 18px;
+      &::before {
+        content: "";
+        width: 100%;
+        height: 2px;
+        background-color: var(--color-input);
       }
 
-      &[aria-current] {
-        border-color: var(--color-primary);
-        color: var(--color-foreground);
-        font-weight: 700;
+      &[data-done]::before {
+        background-color: var(--color-foreground);
+      }
+
+      &[aria-current]::before {
+        height: 5px;
+        background-color: var(--color-hot);
       }
     }
-
-    .cook-close {
-      padding: 0 clamp(14px, 3vw, 40px);
-      color: var(--color-foreground);
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-  }
-
-  .cook-names {
-    position: relative;
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    padding-left: clamp(8px, 3vw, 36px);
-    overflow-x: auto;
   }
 
   /* Sits in the middle, and scrolls from the top when a step is too long to fit */
@@ -1700,129 +2233,430 @@
   }
 
   .cook-step {
-    display: grid;
-    grid-template-columns: minmax(0, 1080px);
-    align-content: safe center;
-    padding: 24px clamp(18px, 6vw, 90px);
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    padding: 10px var(--edge-right) 16px var(--edge-left);
     overflow-y: auto;
-
-    @variant kitchen {
-      grid-template-columns: minmax(0, 1fr);
-      padding-block: 16px;
-    }
+    overscroll-behavior: contain;
 
     h1 {
-      font-size: clamp(48px, 8vw, 104px);
+      margin-bottom: 14px;
+      font-size: 42px;
+      line-height: 1;
+      letter-spacing: -0.045em;
 
-      @variant kitchen {
-        font-size: clamp(56px, 8vw, 92px);
+      @variant mid {
+        margin-bottom: 18px;
+        font-size: 60px;
+      }
+
+      @variant night {
+        font-size: clamp(50px, 7.8vw, 96px);
       }
     }
 
-    .step-uses {
-      order: 1;
-      gap: 8px 30px;
-      margin-top: 26px;
-      font-size: 20px;
+    @media (max-width: 999px) {
+      @variant day {
+        justify-content: flex-start;
+        padding-top: 0;
 
-      @media (min-width: 600px) {
-        font-size: 28px;
+        /* Centres the words in the room left under the band of food */
+        .cook-words,
+        &::after {
+          content: "";
+          margin-top: auto;
+        }
       }
     }
 
-    .use-dot {
-      width: 24px;
-      height: 24px;
-      margin-top: 0.15em;
+    @variant night {
+      align-items: center;
+      gap: 26px;
+      text-align: center;
 
-      @variant kitchen {
-        width: 28px;
-        height: 28px;
+      &:has(.cook-clock) {
+        @variant wide {
+          display: grid;
+          grid-template-areas: "words clock" "uses clock" "then clock";
+          grid-template-columns: minmax(0, 1fr) 350px;
+          gap: 26px 60px;
+          align-content: safe center;
+          text-align: left;
+
+          .cook-uses {
+            justify-content: flex-start;
+          }
+
+          .cook-text {
+            margin-inline: 0;
+          }
+        }
       }
     }
   }
 
-  .cook-step-uses {
-    @variant kitchen {
-      grid-template-columns: minmax(0, 1fr) minmax(360px, 35%);
-      gap: 0 40px;
-      align-items: center;
+  .cook-words {
+    grid-area: words;
+  }
+
+  .cook-makes {
+    margin-bottom: 8px;
+    color: var(--color-muted-foreground);
+    font-size: 19px;
+  }
+
+  .cook-text {
+    font-size: 22px;
+    line-height: 1.42;
+
+    @variant mid {
+      font-size: clamp(28px, 2.45vw, 32px);
     }
 
-    .step-uses {
-      @variant kitchen {
-        flex-flow: column nowrap;
-        gap: 13px;
-        margin: 0;
-        padding-left: 28px;
-        border-left: 2px solid var(--color-foreground);
+    letter-spacing: -0.008em;
+    text-wrap: pretty;
+
+    @variant night {
+      max-width: 27em;
+      margin-inline: auto;
+      line-height: 1.48;
+    }
+  }
+
+  /* What comes after this step, as a quiet heads up */
+  .cook-then {
+    display: -webkit-box;
+    max-width: 36em;
+    overflow: hidden;
+    color: var(--color-muted-foreground);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+
+    b {
+      color: var(--color-foreground);
+      font-weight: 600;
+    }
+
+    @variant day {
+      flex: none;
+      margin-top: 24px;
+    }
+
+    @variant night {
+      grid-area: then;
+
+      /* The bowls are enough to look at */
+      .cook-uses ~ & {
+        display: none;
+      }
+    }
+
+    @media (max-width: 699px) {
+      .cook-clock ~ & {
+        display: none;
+      }
+    }
+  }
+
+  /* Something that cannot be counted down, such as "At 74°C" */
+  .cook-when {
+    color: var(--color-hot);
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+
+    @variant day {
+      margin-top: 22px;
+    }
+
+    @variant night {
+      font: 300 40px/1.1 var(--font-heading);
+    }
+  }
+
+  .cook-clock {
+    grid-area: clock;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    align-items: center;
+
+    strong {
+      font-size: 56px;
+      font-weight: 400;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.055em;
+
+      @variant mid {
+        font-size: 76px;
+      }
+
+      &[role="alert"] {
+        font-size: 40px;
+        letter-spacing: -0.03em;
+      }
+    }
+
+    button {
+      min-height: 54px;
+      padding: 0 20px;
+      border: 1px solid var(--color-foreground);
+      border-radius: var(--radius);
+      font-size: 18px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    p {
+      color: var(--color-muted-foreground);
+    }
+
+    @variant day {
+      margin-top: 28px;
+    }
+
+    @variant night {
+      position: relative;
+      flex: none;
+      flex-flow: column nowrap;
+      gap: 8px;
+      justify-content: center;
+      width: 236px;
+      height: 236px;
+
+      @variant mid {
+        gap: 12px;
+        width: 350px;
+        height: 350px;
+      }
+
+      strong {
+        font-size: 44px;
+        font-weight: 300;
+
+        @variant mid {
+          font-size: 66px;
+        }
+
+        &[role="alert"] {
+          color: var(--color-hot);
+          font-size: 32px;
+        }
+      }
+
+      button {
+        min-height: 44px;
+        padding: 0 16px;
+        border-color: var(--color-input);
+        font-size: 17px;
+      }
+
+      p {
+        order: -1;
+        max-width: 11em;
+        font-size: 15px;
         line-height: 1.3;
       }
     }
   }
 
-  /* On an upright screen the ingredients go between the words and the time */
-  .cook-words {
-    display: contents;
+  .dial {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
 
-    @variant kitchen {
-      display: block;
+    line {
+      opacity: 0.26;
+      stroke: var(--color-foreground);
+      stroke-width: 1.6;
+      transition: opacity 0.3s;
+    }
+
+    [data-on] {
+      opacity: 1;
+      stroke: var(--color-hot);
+      stroke-width: 2.4;
     }
   }
 
-  .cook-makes {
-    color: var(--color-muted-foreground);
-    font-size: 22px;
-  }
-
-  .cook-text {
-    margin-top: 14px;
-    font-size: clamp(28px, 3.5vw, 44px);
-    line-height: 1.22;
-    text-wrap: pretty;
-
-    @variant kitchen {
-      font-size: clamp(28px, 3.1vw, 38px);
-    }
-  }
-
-  .cook-time {
+  .cook-uses {
+    --across: 4;
+    --picture: 110px;
+    grid-area: uses;
     display: flex;
     flex-wrap: wrap;
-    order: 2;
-    gap: 12px 26px;
-    align-items: center;
-    margin-top: 28px;
+    align-content: safe center;
+    justify-content: center;
 
-    .big-red {
-      font-size: clamp(44px, 5vw, 68px);
+    li {
+      font-size: 15px;
+      line-height: 1.3;
+      text-align: center;
     }
 
-    .button-main {
-      @variant kitchen {
-        min-height: 64px;
-        font-size: 22px;
+    b {
+      display: block;
+      font-weight: 500;
+    }
+
+    .ingredient-picture {
+      max-width: var(--picture);
+      margin: 0 auto 4px;
+    }
+
+    @variant day {
+      gap: 14px 0;
+
+      li {
+        flex: 0 0 calc(100% / var(--across));
+        padding: 0 5px;
+        color: var(--color-stone-text);
+
+        @variant mid {
+          font-size: 17.5px;
+        }
       }
+
+      b {
+        color: var(--color-foreground);
+        font-size: 18px;
+        letter-spacing: -0.02em;
+
+        @variant mid {
+          font-size: 24px;
+        }
+      }
+
+      @variant mid {
+        --picture: 144px;
+      }
+
+      &[data-count="1"] {
+        --across: 1;
+      }
+
+      &[data-count="2"] {
+        --across: 2;
+      }
+
+      &[data-count="3"] {
+        --across: 3;
+      }
+
+      @variant wide {
+        --across: 2;
+        --picture: 210px;
+        gap: 26px 0;
+
+        &[data-count="3"] {
+          --across: 2;
+        }
+
+        &[data-count="1"] {
+          --picture: 280px;
+        }
+
+        &[data-count="5"],
+        &[data-count="6"] {
+          --picture: 150px;
+        }
+
+        &[data-count="7"] {
+          --across: 3;
+          --picture: 140px;
+        }
+      }
+    }
+
+    @variant night {
+      gap: 14px 6px;
+
+      li {
+        width: 84px;
+        color: var(--color-muted-foreground);
+
+        @variant mid {
+          width: 116px;
+          font-size: 16px;
+        }
+      }
+
+      b {
+        color: var(--color-foreground);
+        font-size: 18px;
+      }
+    }
+  }
+
+  /* Stone behind the food: a band across the top, or the whole right side on a wide screen */
+  .cook-uses,
+  .cook-dish {
+    @variant day {
+      order: -1;
+      flex: none;
+      margin: 0 calc(-1 * var(--edge-right)) 20px calc(-1 * var(--edge-left));
+      padding: 14px 12px;
+      background-color: var(--color-stone);
+
+      @variant wide {
+        position: absolute;
+        inset: 0 0 0 auto;
+        width: 42%;
+        margin: 0;
+        padding: 22px 26px;
+        overflow-y: auto;
+      }
+    }
+  }
+
+  .cook-dish {
+    position: relative;
+    height: 26vh;
+    overflow: hidden;
+
+    @variant wide {
+      height: auto;
+    }
+
+    > .drawing,
+    > .picture-mix {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: auto;
+      height: 124%;
+      transform: translate(-50%, -50%);
+
+      @variant wide {
+        left: 56%;
+        width: 124%;
+        height: auto;
+      }
+    }
+
+    > .photo {
+      position: absolute;
+      inset: 0;
     }
   }
 
   .cook-buttons {
     display: grid;
     grid-template-columns: 1fr 2fr;
-    gap: 10px;
-    padding: 12px clamp(12px, 3vw, 40px) max(12px, env(safe-area-inset-bottom));
+    gap: 8px;
+    padding: 10px var(--edge-right) max(18px, env(safe-area-inset-bottom)) var(--edge-left);
 
     button {
-      min-height: 72px;
+      min-height: 66px;
       padding: 0 12px;
+      border: 1px solid var(--color-input);
       border-radius: var(--radius);
-      font-size: 22px;
-      font-weight: 700;
-
-      @variant kitchen {
-        min-height: 80px;
-        font-size: 28px;
-      }
+      font-size: 19px;
+      font-weight: 500;
 
       &:active {
         opacity: 0.75;
@@ -1830,17 +2664,14 @@
     }
   }
 
-  .cook-back {
-    background-color: var(--color-secondary);
-
-    &:disabled {
-      opacity: 0.4;
-    }
+  .cook-back:disabled {
+    opacity: 0.4;
   }
 
-  .cook-next {
-    background-color: var(--color-foreground);
-    color: var(--color-background);
+  .cook-buttons .cook-next {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
   }
 }
 
@@ -1858,49 +2689,62 @@
     background-color: var(--color-background);
     animation: panel-in 0.2s ease-out;
 
-    .panel-head h2 {
-      font-size: 40px;
+    @variant night {
+      border-bottom: 1px solid var(--color-border);
     }
 
     .meat-cut {
-      grid-template-columns: minmax(0, 1fr);
-      align-content: start;
-      margin-top: 0;
+      display: block;
       padding: 0 0 18px;
       border-top: 0;
+
+      h2 {
+        font-size: 24px;
+      }
+    }
+
+    .meat-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 18px;
+      margin-bottom: 16px;
     }
 
     .meat-note {
-      font-size: 16px;
+      font-size: 15.5px;
     }
   }
 
   .meat-tabs {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0 28px;
-    margin-bottom: 16px;
-    border-bottom: 2px solid var(--color-foreground);
+    gap: 0 26px;
+    margin-bottom: 18px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--color-border);
+    scrollbar-width: none;
 
     button {
-      min-height: 56px;
-      border-bottom: 5px solid transparent;
+      flex: none;
+      min-height: 52px;
+      border-bottom: 2px solid transparent;
+      outline-offset: -3px;
       color: var(--color-muted-foreground);
-      font: 800 32px/1 var(--font-heading);
+      font-size: 18px;
     }
 
     [aria-pressed="true"] {
-      border-color: var(--color-primary);
+      border-color: var(--color-hot);
       color: var(--color-foreground);
+      font-weight: 500;
     }
   }
 
   .meat-panel-body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px 36px;
+    gap: 14px 40px;
 
-    @media (min-width: 700px) {
+    @variant mid {
       grid-template-columns: 270px minmax(0, 1fr);
     }
   }
@@ -1909,8 +2753,9 @@
   .meat-cuts {
     display: flex;
     overflow-x: auto;
+    scrollbar-width: none;
 
-    @media (min-width: 700px) {
+    @variant mid {
       display: block;
     }
 
@@ -1919,25 +2764,21 @@
       display: block;
       max-width: 210px;
       min-height: 50px;
-      padding: 6px 12px;
+      padding: 7px 14px;
       border-radius: var(--radius);
-      font-size: 18px;
-      line-height: 1.2;
+      outline-offset: -3px;
+      line-height: 1.25;
       text-align: left;
 
-      @media (min-width: 700px) {
+      @variant mid {
         width: 100%;
         max-width: none;
-      }
-
-      @media (max-width: 699px) {
-        outline-offset: -3px;
       }
     }
 
     [aria-pressed="true"] {
       background-color: var(--color-secondary);
-      font-weight: 700;
+      font-weight: 500;
     }
 
     small {
@@ -1948,65 +2789,41 @@
     }
   }
 
-  .meat-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .meat-button {
-    display: inline-flex;
-    align-items: center;
-    min-height: 48px;
-    padding: 0 18px;
-    border: 2px solid var(--color-foreground);
-    border-radius: var(--radius);
-    font-weight: 700;
-
-    &:active,
-    &[aria-pressed="true"] {
-      background-color: var(--color-foreground);
-      color: var(--color-background);
-    }
-  }
-
   .meat-page {
-    padding-top: 14px;
+    padding-top: 10px;
     padding-bottom: 40px;
 
-    @variant kitchen {
-      padding-top: 4px;
-    }
-
     h1 {
-      margin-bottom: 14px;
-      font-size: clamp(46px, 6vw, 72px);
-    }
-
-    > .meat-buttons {
-      margin-bottom: 16px;
+      margin: 6px 0 14px;
+      font-size: clamp(42px, 5.9vw, 72px);
+      letter-spacing: -0.04em;
     }
   }
 
   .meat-note {
     max-width: 92ch;
     margin-bottom: 6px;
+    color: var(--color-muted-foreground);
+
+    b {
+      color: var(--color-foreground);
+      font-weight: 600;
+    }
   }
 
   .meat-cut {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 10px 34px;
-    margin-top: 18px;
-    padding: 14px 0 26px;
-    border-top: 2px solid var(--color-foreground);
+    padding: 20px 0 26px;
+    border-top: 1px solid var(--color-border);
 
-    @media (min-width: 900px) {
+    @variant wide {
       grid-template-columns: 270px minmax(0, 1fr);
     }
 
     h2 {
-      font-size: 34px;
+      font-size: 27px;
     }
   }
 
@@ -2019,7 +2836,6 @@
   .meat-table {
     width: 100%;
     table-layout: fixed;
-    font-size: 18px;
     text-align: left;
 
     tr {
@@ -2028,7 +2844,7 @@
 
     th,
     td {
-      padding: 10px 16px 10px 0;
+      padding: 11px 16px 11px 0;
       vertical-align: baseline;
     }
 
@@ -2042,23 +2858,20 @@
         width: 21%;
       }
 
-      &:nth-child(2) {
-        width: 28%;
-      }
-
       /* Wide enough for "Just under 58°C" on one line */
+      &:nth-child(2),
       &:nth-child(3) {
         width: 28%;
       }
     }
 
     tbody th {
-      font-size: 19px;
-      font-weight: 700;
+      font-weight: 500;
     }
 
-    .big-red {
-      font-size: 34px;
+    .figure {
+      font-size: 25px;
+      letter-spacing: -0.02em;
     }
 
     /* On a phone each row becomes two lines, with the temperatures on the right */
@@ -2090,7 +2903,7 @@
         grid-row: 2;
       }
 
-      .big-red {
+      .figure {
         grid-row: 1;
         grid-column: 2;
         text-align: right;
@@ -2099,6 +2912,7 @@
           content: "take off at ";
           color: var(--color-muted-foreground);
           font: 400 16px/1 var(--font-body);
+          letter-spacing: 0;
         }
       }
 

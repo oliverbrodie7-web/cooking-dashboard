@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import snapshot from "@/data/sheet-snapshot.json";
-import { artColours, artLayers, ingredientColour } from "@/lib/ingredient-colours";
+import { ingredientColour } from "@/lib/ingredient-colours";
 import {
   matchesSearch,
   matchesTime,
@@ -104,7 +104,7 @@ describe("recipe sheet", () => {
       const items = recipe.ingredients.flatMap((group) => group.items.map((item) => item.name));
       const listed = new Set(items.map(ingredientColour));
       for (const use of recipe.steps.flatMap((step) => step.uses)) {
-        // "oil, salt and pepper" is one line in the list, but three dots in the steps.
+        // "oil, salt and pepper" is one line in the list, but three things in the steps.
         const shared = items.some(
           (item) => item.includes(",") && item.includes(use.name.split(" ").at(-1) ?? ""),
         );
@@ -114,11 +114,20 @@ describe("recipe sheet", () => {
     }
   });
 
-  it("draws the same picture every time", () => {
-    const names = find("smoked-pork-ribs").ingredients.flatMap((g) => g.items.map((i) => i.name));
-    const colours = artColours(names);
-    expect(colours.length).toBeGreaterThan(3);
-    expect(artLayers("Smoked pork ribs", colours)).toEqual(artLayers("Smoked pork ribs", colours));
+  it("reads a drawing from its own column, and shows none without one", () => {
+    const tabs = structuredClone(snapshot.tabs) as Workbook;
+    const rows = tabs["Recipe List"] ?? [];
+    const top = rows.findIndex((row) => row[0] === "Recipe");
+    const column = rows[top]?.length ?? 0;
+    rows[top]?.push("Drawing");
+    const row = rows[top + 1] ?? [];
+    while (row.length < column) row.push("");
+    row.push("https://drive.google.com/file/d/abc_123-XY/view?usp=drivesdk");
+    const { recipes } = parseWorkbook(tabs);
+    expect(recipes[0]?.drawingUrl).toBe("/photos/abc_123-XY");
+    expect(recipes[0]?.photoUrl).toBe(book.recipes[0]?.photoUrl);
+    expect(recipes.slice(1).every((recipe) => recipe.drawingUrl === "")).toBe(true);
+    expect(book.recipes.every((recipe) => recipe.drawingUrl === "")).toBe(true);
   });
 });
 

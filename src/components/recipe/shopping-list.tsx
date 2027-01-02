@@ -1,5 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { ShoppingCart } from "lucide-react";
 import { useState } from "react";
 
 import { emailShoppingList } from "@/lib/recipe-book.functions";
@@ -52,7 +53,10 @@ export function ShoppingList({ recipe }: { recipe: Recipe }) {
   let row = 0;
   return (
     <Dialog.Root onOpenChange={(open) => open && leaveOut([])}>
-      <Dialog.Trigger className="text-link shopping-open">Shopping list</Dialog.Trigger>
+      <Dialog.Trigger className="tool">
+        <ShoppingCart aria-hidden="true" />
+        Shopping list
+      </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="shopping-shade" />
         <Dialog.Content className="shopping">

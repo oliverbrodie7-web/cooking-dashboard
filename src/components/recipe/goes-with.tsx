@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import { RecipeArt } from "@/components/recipe-art";
+import { RecipePicture } from "@/components/pictures";
 import type { Recipe } from "@/lib/recipe-sheet";
 
 type GoesWithProps = { recipe: Recipe; recipes: Recipe[] };
@@ -24,12 +24,12 @@ export function GoesWith({ recipe, recipes }: GoesWithProps) {
               state={{ fromRecipe: recipe.slug }}
               className="partner"
             >
-              <span className="partner-art">
-                <RecipeArt recipe={partner} />
+              <span className="partner-picture">
+                <RecipePicture recipe={partner} />
               </span>
               <span>
                 <b>{partner.title}</b>
-                <span className="big-red">{partner.shortTime}</span>
+                <span className="figure">{partner.shortTime}</span>
               </span>
             </Link>
           </li>

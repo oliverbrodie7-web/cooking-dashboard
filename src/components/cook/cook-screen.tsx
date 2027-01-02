@@ -1,8 +1,10 @@
-import { useEffect, useRef } from "react";
+import { ChevronLeft } from "lucide-react";
+import { useEffect } from "react";
 
+import { RecipePicture } from "@/components/pictures";
 import { StepUses } from "@/components/recipe/step-uses";
+import { StepTimer } from "@/components/timers/step-timer";
 import { TimerBar } from "@/components/timers/timer-bar";
-import { TimerButton } from "@/components/timers/timer-button";
 import { useBatch } from "@/hooks/use-batch";
 import { useTicks } from "@/hooks/use-ticks";
 import { useWakeLock } from "@/hooks/use-wake-lock";
@@ -24,11 +26,12 @@ export function CookScreen({ recipe, current, onStep, onClose }: CookScreenProps
   const ticks = useTicks(recipe);
   const { sized } = useBatch(recipe);
   const labels = stepLabels(recipe.steps);
-  const names = useRef<HTMLDivElement>(null);
   const step = sized.steps[current];
   const label = labels[current] ?? "";
   const key = ticks.keys.steps[current];
   const last = current === recipe.steps.length - 1;
+  const after = sized.steps[current + 1];
+  const timerId = `${recipe.slug}|${key}`;
 
   useWakeLock();
 
@@ -54,66 +57,64 @@ export function CookScreen({ recipe, current, onStep, onClose }: CookScreenProps
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
-  // Keeps the current step's name in view when there are too many to fit.
-  useEffect(() => {
-    const row = names.current;
-    const name = row?.querySelector<HTMLElement>("[aria-current]");
-    if (row && name) row.scrollLeft = name.offsetLeft - 90;
-  }, [current]);
-
   if (!step) return null;
   return (
     <main className="cook">
-      <nav className="cook-nav" aria-label="Steps">
-        <div ref={names} className="cook-names">
-          {labels.map((name, index) => {
-            const done = ticks.has(ticks.keys.steps[index]);
-            return (
-              <button
-                key={ticks.keys.steps[index]}
-                type="button"
-                className={done ? "line-through" : undefined}
-                aria-current={index === current ? "step" : undefined}
-                onClick={() => onStep(index)}
-              >
-                {name}
-                {done && <span className="sr-only"> done</span>}
-              </button>
-            );
-          })}
-        </div>
-        <button type="button" className="cook-close" onClick={onClose}>
-          Close
+      <div className="cook-top">
+        <button type="button" className="back-link" onClick={onClose}>
+          <ChevronLeft aria-hidden="true" />
+          <span className="sr-only">Back to </span>
+          {recipe.title}
         </button>
+        <span>
+          {current + 1} of {recipe.steps.length}
+        </span>
+      </div>
+      <nav className="cook-progress" aria-label="Steps">
+        {labels.map((name, index) => {
+          const done = ticks.has(ticks.keys.steps[index]);
+          return (
+            <button
+              key={ticks.keys.steps[index]}
+              type="button"
+              data-done={done || undefined}
+              aria-current={index === current ? "step" : undefined}
+              aria-label={done ? `${name} done` : name}
+              onClick={() => onStep(index)}
+            />
+          );
+        })}
       </nav>
 
       <div className="cook-middle" aria-live="polite">
         {/* The key starts each step at the top, even if the last one was scrolled. */}
-        <div key={key} className={step.uses.length ? "cook-step cook-step-uses" : "cook-step"}>
+        <div key={key} className="cook-step">
           <div className="cook-words">
             <h1>{label}</h1>
             {sized.makes && step.uses.length > 0 && (
               <p className="cook-makes">Making {makesText(sized.makes)}</p>
             )}
             <p className="cook-text">{step.text}</p>
-            {step.time && (
-              <div className="cook-time">
-                <p className="big-red">{step.time}</p>
-                <TimerButton
-                  id={`${recipe.slug}|${key}`}
-                  step={label}
-                  recipe={recipe.title}
-                  time={step.time}
-                  className="button-main"
-                />
-              </div>
-            )}
           </div>
-          <StepUses uses={step.uses} />
+          {step.time && (
+            <StepTimer id={timerId} step={label} recipe={recipe.title} time={step.time} />
+          )}
+          {step.uses.length ? (
+            <StepUses uses={step.uses} pictures />
+          ) : (
+            <div className="cook-dish day-only">
+              <RecipePicture recipe={recipe} large />
+            </div>
+          )}
+          {after && (
+            <p className="cook-then">
+              <b>Then{after.name && ` ${after.name.toLowerCase()}`}.</b> {after.text}
+            </p>
+          )}
         </div>
       </div>
 
-      <TimerBar />
+      <TimerBar except={timerId} />
 
       <div className="cook-buttons">
         <button type="button" className="cook-back" disabled={current === 0} onClick={back}>
