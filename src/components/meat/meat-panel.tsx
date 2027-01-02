@@ -1,4 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
+import { Thermometer } from "lucide-react";
 import { useState } from "react";
 
 import { MeatCutTable } from "@/components/meat/meat-cut-table";
@@ -17,7 +18,10 @@ export function MeatPanel({ guide }: { guide: MeatGuide }) {
 
   return (
     <Dialog.Root>
-      <Dialog.Trigger className="tool">Meat temps</Dialog.Trigger>
+      <Dialog.Trigger className="tool">
+        <Thermometer aria-hidden="true" />
+        Meat temps
+      </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="shopping-shade" />
         <Dialog.Content className="meat-panel" aria-describedby={undefined}>

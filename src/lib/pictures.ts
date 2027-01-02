@@ -7,7 +7,10 @@
 /** Devices keep pictures for a long time, so this goes up by one whenever a drawing changes. */
 const PICTURES = "/pictures/1";
 
-/** Day pages use dark stoneware, Night pages use pale stoneware. */
+/**
+ * The two looks. On the page they are called Kitchen and Bistro.
+ * Day pages use dark stoneware, Night pages use pale stoneware.
+ */
 export type Look = "day" | "night";
 
 export const pictureAddress = (set: "dish" | "ingredient", kind: string, look: Look): string =>

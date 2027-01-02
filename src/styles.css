@@ -460,14 +460,16 @@
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 6px 22px;
     align-items: center;
-    padding: 14px var(--edge-right) 0 var(--edge-left);
+    /* Clear of the blur an iPhone puts under its clock */
+    padding: 26px var(--edge-right) 0 var(--edge-left);
     background-color: var(--color-background);
 
     /* Stays in reach while the recipes scroll */
     @variant mid {
       grid-template-areas: "title search meat look" "tabs tabs tabs tabs";
-      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
       gap: 4px 26px;
+      padding-top: 14px;
       position: sticky;
       top: 0;
       z-index: 10;
@@ -482,9 +484,34 @@
       }
     }
 
+    /* Meat temps */
     > .tool {
       grid-area: meat;
+      justify-self: end;
       white-space: nowrap;
+
+      /* A button to match the one above or beside it */
+      @variant day {
+        @media (max-width: 999px) {
+          justify-content: center;
+          justify-self: stretch;
+          padding: 0 14px;
+          border: 1px solid var(--color-input);
+          border-radius: var(--radius);
+          font-size: 15.5px;
+          font-weight: 400;
+        }
+      }
+    }
+
+    @variant day {
+      border-bottom: 1px solid var(--color-border);
+
+      /* At the end of the row of types, where there is room */
+      @variant wide {
+        grid-template-areas: "title search look" "tabs tabs meat";
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
     }
 
     @variant night {
@@ -496,10 +523,6 @@
         grid-template-areas: "look search meat" "title title title";
         grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
         position: static;
-      }
-
-      > .tool {
-        justify-self: end;
       }
 
       h1 {
@@ -517,7 +540,8 @@
     color: var(--color-muted-foreground);
 
     @variant mid {
-      width: 250px;
+      justify-self: end;
+      width: min(250px, 100%);
     }
 
     @variant night {
@@ -569,17 +593,43 @@
   .look-switch {
     grid-area: look;
     display: flex;
-    gap: 18px;
     justify-self: start;
+    padding: 3px;
+    border: 1px solid var(--color-input);
+    border-radius: var(--radius);
 
     button {
-      min-height: 44px;
-      border-bottom: 1px solid transparent;
+      position: relative;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      min-height: 38px;
+      padding: 0 10px;
+      border-radius: 2px;
       color: var(--color-muted-foreground);
+      font-size: 15.5px;
+
+      /* Reaches the edge of the box, so it is easy to tap */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: -4px 0;
+      }
 
       &[aria-pressed="true"] {
-        border-color: var(--color-foreground);
-        color: var(--color-foreground);
+        background-color: var(--color-foreground);
+        color: var(--color-background);
+      }
+    }
+
+    svg {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      stroke-width: 1.8;
+
+      @media (max-width: 379px) {
+        display: none;
       }
     }
   }
@@ -605,10 +655,15 @@
   .type-tabs {
     grid-area: tabs;
     gap: 22px;
-    border-bottom: 1px solid var(--color-border);
 
     @variant mid {
       gap: 26px;
+    }
+
+    /* Stops at Meat temps, which is on the same row */
+    @variant wide {
+      margin-right: 0;
+      padding-right: 0;
     }
 
     button {
@@ -730,25 +785,28 @@
     }
   }
 
-  /* Day: a grid of pictures, straight through every type */
+  /* Day: pictures under a heading for each type. Small types share a line where they fit. */
   .menu {
     @variant day {
+      --columns: 2;
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 22px 12px;
+      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+      grid-auto-flow: row dense;
+      gap: 38px 12px;
+      padding-top: 4px;
 
       @variant mid {
-        gap: 30px 18px;
-
-        &:not([data-across="2"]) {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-        }
+        --columns: 3;
+        gap: 46px 18px;
       }
 
       @variant wide {
-        &[data-across="4"] {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
+        --columns: 4;
+      }
+
+      /* One type, so it fills the page */
+      &[data-across] {
+        display: block;
       }
     }
 
@@ -773,10 +831,69 @@
 
   .menu-group {
     @variant day {
-      display: contents;
+      --span: var(--columns);
+      display: grid;
+      grid-template-columns: repeat(var(--span), minmax(0, 1fr));
+      grid-column: span var(--span);
+      align-content: start;
+      gap: 22px 12px;
+
+      @variant mid {
+        gap: 28px 18px;
+      }
+
+      &[data-count="1"] {
+        --span: 1;
+      }
+
+      &[data-count="2"] {
+        --span: 2;
+      }
+
+      &[data-count="3"] {
+        @variant wide {
+          --span: 3;
+        }
+      }
+
+      .menu[data-across] & {
+        --span: 2;
+      }
+
+      .menu:is([data-across="3"], [data-across="4"]) & {
+        @variant mid {
+          --span: 3;
+        }
+      }
+
+      .menu[data-across="4"] & {
+        @variant wide {
+          --span: 4;
+        }
+      }
 
       h2 {
-        @apply sr-only;
+        display: flex;
+        grid-column: 1 / -1;
+        gap: 12px;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: -9px;
+        padding-top: 11px;
+        border-top: 1px solid var(--color-foreground);
+        font-size: 24px;
+
+        @variant mid {
+          margin-bottom: -14px;
+          font-size: 27px;
+        }
+      }
+
+      small {
+        color: var(--color-muted-foreground);
+        font-size: 15.5px;
+        font-weight: 400;
+        letter-spacing: 0;
       }
     }
 

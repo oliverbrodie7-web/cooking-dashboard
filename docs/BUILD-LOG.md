@@ -197,3 +197,12 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Checked: the change matches the checksum supplied with it. All CHECKS pass (172 tests). No private setting names appear in the files sent to the browser.
 - Also tried in a browser at iPad and phone sizes in both looks: the home page, choosing a type, Meat temps, a recipe, ticks, the shopping list, Eat at, the cooking screen and a timer. Nothing ran off the side and there were no errors. Night stays on after loading the page again. With no internet, the home screen app still shows its pictures in both looks.
 - Not tested yet: a real iPad, or the live site.
+
+## Kitchen and Bistro views (02/01/2027)
+
+- Changed: the Day and Night switch is now two view buttons called Kitchen and Bistro, each with an icon. They work the same way, and each device keeps the choice it already had. In the code they are still called day and night.
+- Changed: in Kitchen, the recipes sit under a heading for each type, with the number of recipes beside it. Small types share a line where they fit. Meat temps has a thermometer icon, at the end of the row of types on a wide screen and as a button on a smaller one. On a phone the title sits a little lower, clear of the clock.
+- Checked: the change matches the checksum supplied with it. All CHECKS pass (173 tests). No private setting names appear in the files sent to the browser.
+- Also tried in a browser in both views at four sizes, from a small phone to an iPad on its side: the view stays after loading the page again, every heading has the right number, choosing one type shows no repeated heading, Meat temps opens, and nothing runs off the side. There were no errors.
+- Good to know: with one type chosen, the pictures are larger on an iPad on its side. On an upright iPad and a phone, a type with six recipes keeps the same size pictures as the full list.
+- Not tested yet: a real iPad or iPhone, or the live site.

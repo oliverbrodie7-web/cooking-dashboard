@@ -63,6 +63,19 @@ describe("home page", () => {
     );
   });
 
+  it("puts every recipe under its own type, in sheet order", async () => {
+    await renderApp("/");
+    const groups = groupRecipes(book.recipes);
+    const headings = screen.getAllByRole("heading", { level: 2 });
+    expect(headings.map((heading) => heading.textContent)).toEqual(
+      groups.map((group) => `${group.type} ${group.recipes.length}`),
+    );
+    headings.forEach((heading, index) => {
+      const links = within(heading.closest("section") as HTMLElement).getAllByRole("link");
+      expect(links).toHaveLength(groups[index]?.recipes.length ?? 0);
+    });
+  });
+
   it("opens one type from the row of types, and goes back to everything", async () => {
     const { router } = await renderApp("/");
     const sides = book.recipes.filter((recipe) => recipe.type === "Side").length;

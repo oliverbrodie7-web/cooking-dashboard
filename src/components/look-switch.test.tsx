@@ -13,29 +13,29 @@ afterEach(() => {
   delete page.dataset["look"];
 });
 
-describe("Day and Night", () => {
-  it("is Day until someone chooses, then remembers Night on this device", async () => {
+describe("Kitchen and Bistro", () => {
+  it("is Kitchen until someone chooses, then remembers Bistro on this device", async () => {
     const { unmount } = await renderApp("/");
     expect(page.dataset["look"]).toBe("day");
-    expect(button("Day")).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(button("Night"));
+    expect(button("Kitchen")).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button("Bistro"));
     expect(page.dataset["look"]).toBe("night");
-    expect(button("Night")).toHaveAttribute("aria-pressed", "true");
+    expect(button("Bistro")).toHaveAttribute("aria-pressed", "true");
     unmount();
 
     await renderApp("/recipes/smoked-pork-ribs");
     expect(page.dataset["look"]).toBe("night");
   });
 
-  it("goes back to Day, and leaves no note behind", async () => {
+  it("goes back to Kitchen, and leaves no note behind", async () => {
     localStorage.setItem("recipe-look", "night");
     await renderApp("/");
-    fireEvent.click(button("Day"));
+    fireEvent.click(button("Kitchen"));
     expect(page.dataset["look"]).toBe("day");
     expect(localStorage.getItem("recipe-look")).toBeNull();
   });
 
-  it("is Night before the page is drawn, and copes with saving being blocked", () => {
+  it("is Bistro before the page is drawn, and copes with saving being blocked", () => {
     document.head.innerHTML = '<meta name="theme-color" content="#ffffff">';
     const run = () => new Function(lookScript)();
     run();

@@ -6,8 +6,8 @@ This project was built with [Lovable](https://lovable.dev).
 
 ## What it does
 
-- **Two looks:** Day is white with a picture of every dish. Night is dark and reads like a restaurant menu. The Day and Night buttons are at the top of the home page, and each device remembers its own choice. Day is the usual one.
-- **Home page:** in Day, a grid of pictures with every type in a row along the top. In Night, the names under each type, and the title opens every type. A small dot marks recipes not cooked before. Search looks through every type.
+- **Two views:** Kitchen is white with a picture of every dish. Bistro is dark and reads like a restaurant menu. The buttons are at the top of the home page, and each device remembers its own choice. Kitchen is the usual one. In the code they are called day and night.
+- **Home page:** every type has its own heading. In Kitchen the recipes under it are pictures, and a row along the top opens one type. In Bistro they are names, and the title opens one type. A small dot marks recipes not cooked before. Search looks through every type.
 - **Recipe page:** a picture of the dish, ingredients and steps you can tick off, timers, the gluten check, a switch for the Not cooked before label, and a button to add a photo. On a recipe with a section called For a [time] dinner, an Eat at button sits beside Start cooking. It opens a panel with the dinner time and the plan, and that section shows there instead of lower on the page. Changing the time moves the plan on this device until the end of the day of that dinner.
 - **Cooking screen:** one large step at a time, with its ingredients pictured and a large clock, and the screen kept on.
 - **Shopping list:** untick what you already have, then email the list to Ollie or copy it. The Apps Script decides the address, so a list can go nowhere else.
@@ -39,7 +39,7 @@ To add a recipe photo, use the Add photo button on its page. The photo is kept i
 
 ## The drawings
 
-Every dish and ingredient has a drawing in `public/pictures`, in dark stoneware for Day and pale stoneware for Night. `src/lib/pictures.ts` chooses one by the words in the name, so most new recipes find their own. An ingredient with no drawing shows as a bowl of its own colour. A dish with no drawing shows its main ingredients.
+Every dish and ingredient has a drawing in `public/pictures`, in dark stoneware for Kitchen and pale stoneware for Bistro. `src/lib/pictures.ts` chooses one by the words in the name, so most new recipes find their own. An ingredient with no drawing shows as a bowl of its own colour. A dish with no drawing shows its main ingredients.
 
 A recipe can have a drawing of its own. Put its link in a Drawing column in the Recipe List tab, the same way as Photo link. It should have a see-through background. The order is the photo, then that drawing, then the one chosen by name.
 
