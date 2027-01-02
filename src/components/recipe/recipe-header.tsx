@@ -10,7 +10,7 @@ import { servesFact } from "@/lib/recipe-text";
 
 type RecipeHeaderProps = {
   recipe: Recipe;
-  /** Null when the recipe has no dinner plan. */
+  /** Null when there is no telling how long the recipe takes. */
   timeline: Timeline | null;
   /** The first step that is not ticked, counting from 1. */
   startAt: number;
@@ -19,7 +19,7 @@ type RecipeHeaderProps = {
 /** The title, the picture and the dinner plan. The page's own grid places each one. */
 export function RecipeHeader({ recipe, timeline, startAt }: RecipeHeaderProps) {
   const [planOpen, setPlanOpen] = useState(false);
-  const { slug, makes } = recipe;
+  const { slug, title, makes } = recipe;
   const facts = [
     { label: "Takes", text: recipe.time },
     makes
@@ -32,10 +32,11 @@ export function RecipeHeader({ recipe, timeline, startAt }: RecipeHeaderProps) {
   return (
     <>
       <header className="recipe-head">
-        <h1>{recipe.title}</h1>
+        {/* A long name gets smaller letters, so it never takes over the page */}
+        <h1 data-long={title.length > 26 || undefined}>{title}</h1>
         <dl className="recipe-facts">
           {facts.map(({ label, text }) => (
-            <div key={label}>
+            <div key={label} data-wide={/^(Takes|Cook on)$/.test(label) || undefined}>
               <dt>{label}</dt> <dd>{text}</dd>
             </div>
           ))}

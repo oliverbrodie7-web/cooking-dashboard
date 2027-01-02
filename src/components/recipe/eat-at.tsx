@@ -19,11 +19,15 @@ export function EatAtButton({
   onToggle,
 }: EatAtProps & { open: boolean; onToggle: () => void }) {
   const { dinner, later } = useDinnerTime(slug, timeline.usual);
+  const start = dinner - timeline.lead;
   return (
     <button type="button" className="eat-open" aria-expanded={open} onClick={onToggle}>
       <span>
-        Eat at <b>{timeText(dinner)}</b>
-        {later && <small> tomorrow</small>}
+        <small>{later ? "Eat tomorrow at" : "Eat at"}</small> <b>{timeText(dinner)}</b>
+      </span>{" "}
+      <span>
+        <small>{start < 0 && !later ? "Start the day before" : "Start by"}</small>{" "}
+        <b>{timeText(start)}</b>
       </span>
       <ChevronDown aria-hidden="true" />
     </button>

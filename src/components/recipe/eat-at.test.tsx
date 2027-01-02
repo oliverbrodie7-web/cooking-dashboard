@@ -115,7 +115,7 @@ describe("the Eat at menu", () => {
     return page;
   };
   const menu = () => {
-    const [button] = screen.getAllByRole("button", { name: /^Eat at/ });
+    const [button] = screen.getAllByRole("button", { name: /^Eat (?:tomorrow )?at/ });
     return button as HTMLElement;
   };
   const at = (hour: number, minute = 0, day = 2) =>
@@ -136,12 +136,13 @@ describe("the Eat at menu", () => {
     await renderApp(address, { book: withLamb });
     expect(screen.getByRole("link", { name: "Start cooking" }).nextElementSibling).toBe(menu());
     expect(menu()).toHaveAttribute("aria-expanded", "false");
-    expect(screen.queryByText("2:30 pm")).not.toBeInTheDocument();
+    expect(menu()).toHaveTextContent("Eat at 6:30 pm Start by 2:30 pm");
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
     fireEvent.click(menu());
     expect(menu()).toHaveAttribute("aria-expanded", "true");
     expect(plan().getByText("2:30 pm")).toBeInTheDocument();
     press("Close");
-    expect(screen.queryByText("2:30 pm")).not.toBeInTheDocument();
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
     fireEvent.click(menu());
     fireEvent.click(menu());
     expect(menu()).toHaveAttribute("aria-expanded", "false");
@@ -194,7 +195,7 @@ describe("the Eat at menu", () => {
     for (let hour = 0; hour < 3; hour += 1) press("Later by 1 hour");
     expect(late()).toHaveTextContent("Earliest you can eat is 12:30 am tomorrow.");
     press("Eat at 12:30 am");
-    expect(menu()).toHaveTextContent("Eat at 12:30 am tomorrow");
+    expect(menu()).toHaveTextContent("Eat tomorrow at 12:30 am Start by 8:30 pm");
     expect(plan().getByText("8:30 pm the day before")).toBeInTheDocument();
   });
 
@@ -203,11 +204,11 @@ describe("the Eat at menu", () => {
     const { unmount } = await open();
     press("Later by 5 minutes");
     expect(late()).not.toBeInTheDocument();
-    expect(menu()).toHaveTextContent("Eat at 6:35 pm tomorrow");
+    expect(menu()).toHaveTextContent("Eat tomorrow at 6:35 pm");
     unmount();
     at(8, 0, 3);
     await open();
-    expect(menu()).toHaveTextContent(/^Eat at 6:35 pm$/);
+    expect(menu()).toHaveTextContent("Eat at 6:35 pm");
   });
 
   it("never shows the note to someone who is already cooking", async () => {
@@ -228,8 +229,18 @@ describe("the Eat at menu", () => {
     expect(tick).toBeChecked();
   });
 
-  it("is not on a recipe without a timeline", async () => {
+  it("works out a plan for a recipe with none in the sheet", async () => {
     await renderApp("/recipes/pan-seared-steak");
+    expect(menu()).toHaveTextContent("Eat at 6:30 pm Start by 6:20 pm");
+    fireEvent.click(menu());
+    press("Later by 1 hour");
+    expect(menu()).toHaveTextContent("Eat at 7:30 pm Start by 7:20 pm");
+    expect(plan().getByText("Beforehand").nextElementSibling).toHaveTextContent("Preheat");
+  });
+
+  it("is not on a recipe with no set time", async () => {
+    const recipes = book.recipes.map((recipe) => ({ ...recipe, time: "Depends on the toppings" }));
+    await renderApp("/recipes/pan-seared-steak", { book: { ...book, recipes } });
     expect(screen.queryByRole("button", { name: /^Eat at/ })).not.toBeInTheDocument();
     const { info } = book.recipes.find((recipe) => recipe.slug === "pan-seared-steak")!;
     expect(splitTimeline(info)).toEqual({ timeline: null, others: info });

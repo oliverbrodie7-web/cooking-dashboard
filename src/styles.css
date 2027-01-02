@@ -1346,14 +1346,22 @@
     @variant day {
       padding: 4px var(--edge-right) 24px var(--edge-left);
 
+      h1 {
+        font-size: clamp(38px, 5.1vw, 62px);
+
+        &[data-long] {
+          font-size: clamp(33px, 3.7vw, 46px);
+          line-height: 1.02;
+        }
+      }
+
       @variant mid {
-        min-height: 364px;
         padding-right: 0;
-        padding-bottom: 34px;
+        padding-bottom: 28px;
 
         h1 {
-          margin: auto 0 22px;
-          padding-top: 10px;
+          margin: auto 0 16px;
+          padding-top: 6px;
         }
       }
     }
@@ -1366,6 +1374,10 @@
       h1 {
         font-size: clamp(44px, 6.2vw, 78px);
         letter-spacing: -0.04em;
+
+        &[data-long] {
+          font-size: clamp(38px, 4.7vw, 60px);
+        }
       }
 
       @variant mid {
@@ -1396,6 +1408,30 @@
 
     dd {
       font-weight: 500;
+    }
+
+    /* Two even columns, so every fact lines up */
+    @variant day {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      grid-auto-flow: dense;
+      gap: 10px 24px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      line-height: 1.3;
+
+      > div {
+        grid-column: 2;
+        max-width: none;
+
+        &[data-wide] {
+          grid-column: 1;
+        }
+      }
+
+      dt {
+        font-size: 14px;
+      }
     }
 
     /* A few short sentences instead of columns */
@@ -1449,18 +1485,28 @@
         padding: 0 12px;
       }
     }
+
+    /* One above the other, and the same width */
+    @media (min-width: 700px) and (max-width: 999px) {
+      @variant day {
+        flex-direction: column;
+        max-width: 300px;
+      }
+    }
   }
 
+  /* When to eat and when to start, side by side */
   .eat-open {
     display: inline-flex;
-    gap: 9px;
+    gap: 16px;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
     min-height: 58px;
-    padding: 0 20px;
+    padding: 0 16px;
     border: 1px solid var(--color-foreground);
     border-radius: var(--radius);
     white-space: nowrap;
+    text-align: left;
 
     @variant night {
       border-color: var(--color-muted-foreground);
@@ -1468,17 +1514,32 @@
 
     /* Keeps its width as the time changes, so the page never moves under a finger */
     > span {
-      min-width: 7.4em;
+      min-width: 4.9em;
       line-height: 1.2;
+
+      + span {
+        padding-left: 16px;
+        border-left: 1px solid var(--color-stone-line);
+
+        @variant night {
+          border-color: var(--color-border);
+        }
+      }
     }
 
     b {
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
 
     small {
       display: block;
-      font-size: 14px;
+      color: var(--color-stone-text);
+      font-size: 13.5px;
+
+      @variant night {
+        color: var(--color-muted-foreground);
+      }
     }
 
     svg {
@@ -1499,26 +1560,24 @@
     position: relative;
 
     @variant day {
-      height: 290px;
-      overflow: hidden;
+      container-type: size;
+      height: 250px;
+      overflow-x: clip;
 
       @variant mid {
         height: auto;
-        min-height: 420px;
+        min-height: 330px;
       }
 
+      /* As large as fits, so no edge is ever cut off */
       > .drawing,
       > .picture-mix {
         position: absolute;
         top: 50%;
         left: 50%;
-        width: 340px;
+        width: min(130cqh, 104cqw);
+        aspect-ratio: 1;
         transform: translate(-50%, -50%);
-
-        @variant mid {
-          left: 53%;
-          width: min(540px, 116%);
-        }
       }
 
       > .photo {
@@ -1537,7 +1596,12 @@
 
       @variant mid {
         width: 100%;
-        margin: 0;
+        margin: -30px 0;
+
+        /* A photo has no room of its own around it */
+        &:has(.photo) {
+          margin: 0;
+        }
       }
 
       > .photo {
@@ -1548,11 +1612,11 @@
     }
 
     .side-picture {
-      inset: 14px auto auto -14px;
-      width: 78px;
+      inset: 18px auto auto 16px;
+      width: 62px;
 
       + .side-picture {
-        inset: auto -10px 20px auto;
+        inset: auto 16px 18px auto;
       }
 
       &:nth-child(3) {
@@ -1560,20 +1624,25 @@
       }
 
       @variant mid {
-        inset: -18px -26px auto auto;
-        width: 84px;
+        inset: 26px 20px auto auto;
+        width: 64px;
 
         + .side-picture {
-          inset: auto -18px 28px auto;
+          inset: auto 20px 26px auto;
         }
       }
 
       @variant wide {
-        width: 112px;
+        width: 84px;
+        right: 34px;
+
+        + .side-picture {
+          right: 34px;
+        }
 
         &:nth-child(3) {
           display: block;
-          inset: auto auto -34px -14px;
+          inset: auto auto 26px 34px;
         }
       }
     }
@@ -1581,6 +1650,7 @@
 
   .recipe-tools {
     grid-area: tools;
+    position: relative;
     display: flex;
     flex-wrap: wrap;
     gap: 0 18px;
@@ -1830,7 +1900,7 @@
     background-color: var(--color-secondary);
   }
 
-  /* Stays in view while the steps scroll, and scrolls on its own when it is taller */
+  /* Stays beside the steps, and always shows its last line, see src/hooks/use-whole-column.ts */
   .recipe-ingredients {
     grid-area: ingredients;
 
@@ -1840,13 +1910,15 @@
 
     @variant mid {
       position: sticky;
-      top: 0;
+      top: min(
+        0px,
+        calc(
+          100dvh - env(safe-area-inset-top) - var(--timer-bar-height, 0px) -
+            var(--column-height, 0px)
+        )
+      );
       align-self: start;
-      max-height: calc(100dvh - env(safe-area-inset-top) - var(--timer-bar-height, 0px));
       padding-top: 26px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      scrollbar-width: none;
     }
 
     @variant day {
@@ -1941,84 +2013,76 @@
     &:has(:checked) {
       opacity: 0.4;
 
-      > span:last-child {
+      b,
+      .ingredient-words > span,
+      small {
         text-decoration: line-through;
       }
     }
 
     @variant day {
-      display: block;
-      font-size: 15px;
-      line-height: 1.24;
-      text-align: center;
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      min-height: 56px;
+      font-size: 16px;
+      line-height: 1.25;
 
-      .ingredient-picture {
-        width: 86%;
-        margin: 0 auto 4px;
-      }
-
-      b {
-        display: block;
-        font-size: 16.5px;
-      }
-
-      > span:last-child {
-        color: var(--color-stone-text);
+      .ingredient-words {
+        min-width: 0;
         overflow-wrap: break-word;
+      }
+
+      small {
+        display: block;
+        margin-top: 1px;
+        color: var(--color-stone-text);
+        font-size: 14px;
+        line-height: 1.25;
       }
     }
 
     @variant night {
       display: grid;
       grid-template-columns: 84px minmax(0, 1fr);
-      gap: 12px;
+      gap: 0 12px;
       min-height: 45px;
       padding: 10px 0;
       border-top: 1px solid var(--color-border);
       line-height: 1.35;
 
+      .ingredient-words {
+        display: contents;
+      }
+
       b {
         font-weight: 500;
       }
+
+      small {
+        grid-column: 2;
+        color: var(--color-muted-foreground);
+        font-size: 15.5px;
+      }
     }
   }
 
-  .recipe-ingredients ul:has(.ingredient) {
+  .ingredients {
     @variant day {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px 8px;
+      gap: 4px 18px;
 
-      @media (min-width: 700px) and (max-width: 999px) {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+      @variant wide {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: 10px;
       }
     }
   }
 
-  .ingredient-long {
-    @variant day {
-      grid-column: 1 / -1;
-
-      .ingredient {
-        display: grid;
-        grid-template-columns: 76px minmax(0, 1fr);
-        gap: 0 12px;
-        text-align: left;
-
-        > .day-only {
-          grid-row: 1 / 3;
-        }
-
-        .ingredient-picture {
-          width: 100%;
-          margin: 0;
-        }
-
-        b {
-          align-self: end;
-        }
-      }
-    }
+  /* A whole list in one row, such as the gear */
+  .ingredient-wide {
+    grid-column: 1 / -1;
   }
 
   /* Changes how much a recipe makes */

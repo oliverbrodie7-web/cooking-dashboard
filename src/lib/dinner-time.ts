@@ -27,7 +27,7 @@ export const timeText = (time: number) => `${clock(time)} ${halfOf(time)}`;
 
 const DAY_WORDS: Record<number, string> = { [-1]: " the day before", 1: " the next day" };
 /** Empty on the day of the dinner itself. */
-function dayText(time: number): string {
+export function dayText(time: number): string {
   const days = Math.floor(time / DAY);
   return days < -1 ? ` ${-days} days before` : (DAY_WORDS[days] ?? "");
 }

@@ -206,3 +206,12 @@ One entry per step of `docs/RECIPE-DASHBOARD-BUILD-PLAN.md`. Dates are DD/MM/YYY
 - Also tried in a browser in both views at four sizes, from a small phone to an iPad on its side: the view stays after loading the page again, every heading has the right number, choosing one type shows no repeated heading, Meat temps opens, and nothing runs off the side. There were no errors.
 - Good to know: with one type chosen, the pictures are larger on an iPad on its side. On an upright iPad and a phone, a type with six recipes keeps the same size pictures as the full list.
 - Not tested yet: a real iPad or iPhone, or the live site.
+
+## Every ingredient in view, and Eat at on every recipe (02/01/2027)
+
+- Fixed: on an iPad, the end of the ingredient list was hidden on most recipes. The list now moves up with the page until its last line shows, then stays beside the steps.
+- Changed: ingredients sit in even rows, with the detail in smaller letters under the name. The top of the page is shorter, no picture is cut off, and long recipe names use smaller letters.
+- Added: the Eat at button is on every recipe with a set time, and also shows when to start. A recipe with its own dinner plan in the sheet still uses it. For the rest, the plan is worked out from the recipe's Time, using the longest time it gives.
+- Checked: the change matches the checksum supplied with it. 25 new tests, and all CHECKS pass (198 tests). No private setting names appear in the files sent to the browser.
+- Also tried in a browser on all 14 recipes in the saved copy, in Kitchen and Bistro, at both iPad sizes and a phone size: the last ingredient and the gluten check can be seen, no drawing is cut off, and nothing runs off the side. Pan seared steak shows 6:20 pm for a 6:30 pm dinner, and both move together. Smoked brisket still shows the sheet's own plan.
+- Not tested yet: the newer recipes that are only in the real sheet, a real iPad, or the live site.
